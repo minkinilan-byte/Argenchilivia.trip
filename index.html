@@ -377,7 +377,11 @@ main{max-width:620px;margin:0 auto;padding:0 max(5vw,16px) 120px}
 .doc{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;min-height:44px}
 .doc img,.doc .pdf{flex:none;width:48px;height:48px;object-fit:cover;border-radius:8px}
 .doc .pdf{display:grid;place-items:center;background:var(--red);color:#fff;font-size:12px;font-weight:700}
-.lodge{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;background:var(--card,#f7f7f7);border:2px solid var(--line);border-radius:14px;padding:10px 12px}.lodge>div{min-width:0;line-height:1.45;overflow-wrap:anywhere}.lodge small{display:block;font-size:13px;color:var(--mute)}.lodge a{display:block;color:var(--blue,#1899d6)}.hdocs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.hdoc{display:flex;flex-direction:column;align-items:center}.hdoc img,.hdoc .pdf{width:96px;height:96px;object-fit:cover;object-position:top;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center}.hdoc .pdf{background:var(--red);color:#fff;font-weight:700}.lodge a.hlink{display:inline-flex;margin-top:6px;color:var(--blue,#1899d6);text-decoration:none}.lodge .cfree{color:var(--greend,#58a700);font-weight:700}body.guest .tabs button:not([data-t=path]):not([data-t=jr]){display:none}
+.lodge{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;background:var(--card,#f7f7f7);border:2px solid var(--line);border-radius:14px;padding:10px 12px}.lodge>div{min-width:0;line-height:1.45;overflow-wrap:anywhere}.lodge small{display:block;font-size:13px;color:var(--mute)}.lodge a{display:block;color:var(--blue,#1899d6)}.hdocs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.hdoc{display:flex;flex-direction:column;align-items:center}.hdoc img,.hdoc .pdf{width:96px;height:96px;object-fit:cover;object-position:top;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center}.hdoc .pdf{background:var(--red);color:#fff;font-weight:700}.lodge a.hlink{display:inline-flex;margin-top:6px;color:var(--blue,#1899d6);text-decoration:none}.lodge .cfree{color:var(--greend,#58a700);font-weight:700}body.guest .tabs button:not([data-t=path]):not([data-t=jr]):not([data-t=map]){display:none}
+#tmap{height:58vh;border-radius:16px;overflow:hidden;margin:10px 0;border:2px solid #e5e5e5}
+.ckb{display:block;width:100%;margin:8px 0}
+.ckl{font-size:14px;color:#555;padding:8px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ckl button{background:none;border:0;color:#c33;font:inherit;font-size:13px}
 .calert{background:#fff4d6;border:2px solid #ffc800;color:#7a5a00;border-radius:14px;padding:10px 12px;margin:10px 0;line-height:1.45}.lodr{flex:1;min-width:0;line-height:1.4}.lodr small{display:block;font-size:12px;color:var(--mute)}
 .note{flex:1;min-width:0;line-height:1.45;overflow-wrap:anywhere;padding:6px 0} .note a{color:var(--blue,#1899d6)} .note small{display:block;font-size:12px;color:var(--mute);margin-top:2px} .doc small{display:block;font-size:12px;color:var(--mute)}
 .doc:not(:has(img))::before{content:"";width:0}
@@ -474,6 +478,7 @@ main{max-width:620px;margin:0 auto;padding:0 max(5vw,16px) 120px}
 <button data-t="coll"><svg viewBox="0 0 24 24"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="currentColor"/></svg>אוסף</button>
 <button data-t="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12.5" r="2.6" fill="currentColor"/></svg>כסף</button>
 <button data-t="jr"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 9h6M9 13h6" stroke="currentColor" stroke-width="2"/></svg>יומן</button>
+<button data-t="map"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg>מפה</button>
 <button data-t="words"><svg viewBox="0 0 24 24"><path d="M4 5h9v6H8l-4 3zM11 13h9v6l-4-3h-5z" fill="currentColor"/></svg>מילים</button>
 </nav>
 <div id="lesson" hidden></div>
@@ -497,6 +502,7 @@ function saveELocal(){try{localStorage.setItem(KEY+'-e',JSON.stringify(E))}catch
 const ils=e=>(+e.amount||0)*(RATES[e.cur]||0);
 const fmt=n=>'₪'+Math.round(n).toLocaleString('he-IL');
 const total=()=>E.reduce((a,e)=>a+ils(e),0);
+let CK=[],ckcol=null;try{CK=JSON.parse(localStorage.getItem(KEY+'-ck'))||[]}catch(e){}
 let ref=null,tab='path',J=[],jcol=null,US=null,ME=null,NAMES={};
 try{J=JSON.parse(localStorage.getItem(KEY+'-j'))||[]}catch(e){}
 function saveJLocal(){try{localStorage.setItem(KEY+'-j',JSON.stringify(J))}catch(e){}}
@@ -509,6 +515,7 @@ function sdoc(path,field,get,set,lk){const r=dbh.doc(path);r.onSnapshot(s=>{cons
 (async()=>{try{if(window.claude&&window.claude.use){try{AS=await window.claude.use('assets');if(AS)refresh()}catch(e){}}const db=window.claude&&window.claude.use?await window.claude.use('db'):null;if(!db)return;dbh=db;try{US=await window.claude.use('user');ME=US?await US.id():null}catch(e){}
 mcol=syncCol('expenses',()=>E,v=>E=v,'-e');
 jcol=syncCol('journal',()=>J,v=>J=v,'-j',names);
+ckcol=syncCol('checkins',()=>CK,v=>CK=v,'-ck');setTimeout(autoCheck,2500);
 icol=syncCol('items',()=>IT,v=>IT=v,'-i');
 rref=db.doc('settings/rates');rref.onSnapshot(s=>{const d=s.data();if(d&&d.rates){RATES={...RATES,...d.rates};hdr();refresh()}},()=>{});
 oref=sdoc('settings/order','ord',()=>ORD,v=>ORD=v,'-o');
@@ -596,6 +603,30 @@ async function addExp(n,amt,cur,note,cat,fk){amt=parseFloat(amt);if(!(amt>0))ret
 async function delExp(id){const e=E.find(x=>x.id===id);if(!e)return;if(e.local||!mcol){E=E.filter(x=>x.id!==id);saveELocal();refresh();return}try{await mcol.doc(id).delete()}catch(x){}}
 function jrView(){const days=D.days.filter(d=>entries(d.n).length);
  return `<div class="sec"><h2>היומן שלנו</h2><p class="sub">${J.length?J.length+' רשומות':'עוד אין רשומות. כאן נשמר כל מה שתכתבו או תכתיבו על הימים בטיול.'}</p>${window.__GUEST?'':jForm(0,true)}${days.map(d=>`<div class="jday" style="${vars(d.unit)}"><div class="dg">יום ${d.n} · ${esc(d.date)} · ${esc(d.title)}</div>${entries(d.n).map(entHtml).join('')}</div>`).join('')}</div>`}
+// ---- צ'ק-אין ומפה
+const fmtT=iso=>{const d=new Date(iso);return d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})};
+function ckSorted(){return CK.slice().sort((a,b)=>a.at<b.at?-1:1)}
+function getPos(fresh){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('nogeo'));navigator.geolocation.getCurrentPosition(p=>res(p.coords),rej,{enableHighAccuracy:true,timeout:20000,maximumAge:fresh?0:120000})})}
+async function checkIn(auto){if(window.__GUEST)return;const c=await getPos(!auto);const last=ckSorted().pop();
+ if(auto&&last){const dl=Math.hypot(last.lat-c.latitude,(last.lng-c.longitude)*Math.cos(c.latitude*Math.PI/180))*111000;if(dl<300)return 'same'}
+ const e={lat:+c.latitude.toFixed(5),lng:+c.longitude.toFixed(5),acc:Math.round(c.accuracy||0),at:new Date().toISOString(),day:todayN()||0,auto:!!auto,by:ME||''};
+ if(ckcol){ckcol.add(e).catch(()=>{});}else{CK.push({...e,id:'l'+Date.now(),local:true});ls('-ck',CK);refresh()}return 'ok'}
+async function autoCheck(){if(window.__GUEST||!navigator.geolocation)return;try{if(navigator.permissions){const p=await navigator.permissions.query({name:'geolocation'});if(p.state==='denied')return}}catch(e){}
+ const last=ckSorted().pop();if(last&&Date.now()-new Date(last.at)<90*60000)return;try{await checkIn(true)}catch(e){}}
+function loadLeaflet(){if(window.L&&window.L.map)return Promise.resolve();if(window.__llp)return window.__llp;return window.__llp=new Promise((r,j)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=r;s.onerror=()=>{window.__llp=null;j()};document.head.appendChild(s)})}
+function mapView(){const pts=ckSorted();
+ return `<div style="padding:4px 16px 24px"><h2 style="margin:10px 0 4px">המפה שלנו</h2>
+ ${window.__GUEST?'':`<button class="go ckb" id="ckgo">אנחנו כאן</button><div class="hint" id="ckst">האפליקציה שומרת נקודה גם בכל פעם שפותחים אותה (פעם בשעה וחצי לכל היותר, ורק אם זזתם).</div>`}
+ <div id="tmap">${pts.length?'':'<div class="hint" style="padding:20px">עוד אין נקודות על המפה.</div>'}</div>
+ ${pts.length?`<h4>${pts.length} נקודות</h4>`+pts.slice().reverse().slice(0,30).map(p=>`<div class="ckl"><span>${esc(fmtT(p.at))}${p.day?` · יום ${p.day}`:''}${p.auto?'':' · ידני'}</span>${window.__GUEST?'':`<button data-ckdel="${esc(p.id)}">מחיקה</button>`}</div>`).join(''):''}</div>`}
+let LM=null;
+async function drawMap(){const el=document.getElementById('tmap');const pts=ckSorted();if(!el||!pts.length)return;
+ try{await loadLeaflet()}catch(e){el.innerHTML='<div class="hint" style="padding:20px">המפה צריכה אינטרנט. הנקודות שמורות ויופיעו כשיחזור החיבור.</div>';return}
+ if(!document.body.contains(el))return;const LF=window.L;if(LM){try{LM.remove()}catch(e){}}
+ LM=LF.map(el,{zoomControl:true});LF.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(LM);
+ const ll=pts.map(p=>[p.lat,p.lng]);LF.polyline(ll,{color:'#1cb0f6',weight:4,opacity:.8}).addTo(LM);
+ pts.forEach((p,i)=>{const last=i===pts.length-1;LF.circleMarker([p.lat,p.lng],{radius:last?9:5,color:'#fff',weight:2,fillColor:last?'#58cc02':'#1cb0f6',fillOpacity:1}).addTo(LM).bindPopup(fmtT(p.at)+(p.day?' · יום '+p.day:''))});
+ if(ll.length===1)LM.setView(ll[0],12);else LM.fitBounds(ll,{padding:[24,24]})}
 async function addEntry(n,text){text=text.trim();if(!text||!n)return;const e={day:n,text,at:new Date().toISOString(),by:ME||''};
  if(jcol){try{await jcol.add(e);return}catch(x){}}
  J.push({...e,id:'l'+Date.now(),local:true});saveJLocal();refresh()}
@@ -616,8 +647,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-card],[dat
 function wordsView(){
  return `<div class="sec"><h2>מילים לדרך</h2><p class="sub">מילים שימושיות לכל שלב במסלול.</p>${cardsHtml()}<div class="dg" style="color:var(--ink);margin-top:22px">מילים לפי שלב</div>${D.units.map(u=>V[u.id]?`<div style="${vars(u.id)}"><div class="dg">${esc(u.title)}</div>${V[u.id].map(w=>`<div class="word"><span class="es">${esc(w[0])}</span><span class="he">${esc(w[1])}</span><span class="pr">${esc(w[2])}</span></div>`).join('')}</div>`:'').join('')}</div>`;
 }
-function render(){if(window.__GUEST&&tab!=='path'&&tab!=='jr')tab='path';keep(view,()=>{hdr();view.innerHTML=tab==='path'?pathView():tab==='dates'?datesView():tab==='coll'?collView():tab==='prep'?prepView():tab==='jr'?jrView():tab==='money'?moneyView():tab==='words'?wordsView():pathView();
- document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab))});if(tab==='money'&&document.getElementById('cvamt')&&document.getElementById('cvamt').value)convOut()}
+function render(){if(window.__GUEST&&!['path','jr','map'].includes(tab))tab='path';keep(view,()=>{hdr();view.innerHTML=tab==='path'?pathView():tab==='dates'?datesView():tab==='coll'?collView():tab==='prep'?prepView():tab==='jr'?jrView():tab==='money'?moneyView():tab==='words'?wordsView():tab==='map'?mapView():pathView();
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab))});if(tab==='map')drawMap();if(tab==='money'&&document.getElementById('cvamt')&&document.getElementById('cvamt').value)convOut()}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;render();scrollTo(0,0)});
 view.addEventListener('click',e=>{
  const d=e.target.closest('[data-day]');if(d){openLesson(+d.dataset.day);return}
@@ -637,6 +668,8 @@ view.addEventListener('click',e=>{
  const fk=e.target.closest('[data-fk]');if(fk){const k=fk.dataset.fk,f=FLIGHTS.find(x=>x[0]===k);addExp(0,document.getElementById('fa-'+k).value,document.getElementById('fc-'+k).value,f[2],'flights',k);return}
  if(e.target.id==='ordreset'){ORD={};ls('-o',ORD);if(oref)oref.set({ord:{}}).catch(()=>{});render();return}
  const md=e.target.closest('[data-mdel]');if(md){if(md.dataset.sure)delExp(md.dataset.mdel);else{md.dataset.sure=1;md.textContent='בטוח? למחוק'}return}
+ if(e.target.id==='ckgo'){const o=document.getElementById('ckst');if(o)o.textContent='מאתר מיקום...';checkIn(false).then(()=>{const o2=document.getElementById('ckst');if(o2)o2.textContent='נשמר.'}).catch(()=>{const o2=document.getElementById('ckst');if(o2)o2.textContent='לא הצלחתי לקבל מיקום. צריך לאשר לאפליקציה גישה למיקום.'});return}
+ const ckd=e.target.closest('[data-ckdel]');if(ckd){if(ckd.dataset.sure){const id=ckd.dataset.ckdel;if(ckcol&&!id.startsWith('l'))ckcol.doc(id).delete().catch(()=>{});else{CK=CK.filter(x=>x.id!==id);ls('-ck',CK);render()}}else{ckd.dataset.sure=1;ckd.textContent='בטוח?'}return}
  if(e.target.id==='jsave'){const n=+document.getElementById('jday').value;addEntry(n,document.getElementById('jtext').value);document.getElementById('jtext').value='';return}
  const je=e.target.closest('[data-jed]');if(je){JED=je.dataset.jed;refresh();const t=document.getElementById('jed-'+JED);if(t)t.focus();return}
  if(e.target.closest('[data-jcx]')){JED=null;refresh();return}
