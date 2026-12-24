@@ -45,7 +45,7 @@ async function start(){
  const assets={upload:async(blob,o)=>{const type=(o&&o.type)||blob.type||'application/octet-stream';if(blob.size>8e6)throw new Error('too big');const s=await b64(blob);const id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);const C=700000,n=Math.ceil(s.length/C);const batch=fs.batch();for(let i=0;i<n;i++)batch.set(doc('blobs/'+id+'_'+i),{d:s.slice(i*C,(i+1)*C)});batch.set(doc('blobs/'+id),{n,type,at:new Date().toISOString()});batch.commit().catch(()=>{});URLS[id]=URL.createObjectURL(blob);return {id,url:URLS[id]}}};
  let me=null;
  const user={id:async()=>me&&me.uid,isOwner:()=>true,canEdit:()=>true,profiles:async ids=>{const o={};for(const i of ids){try{const d=await doc('users/'+i).get();o[i]={name:(d.exists&&d.data().name)||''}}catch(e){o[i]={name:''}}}return o}};
- auth.onAuthStateChanged(async u=>{if(u){me=u;S.hidden=true;const nm=(localStorage.getItem('trip-fb-name')||'').trim();if(nm)doc('users/'+u.uid).set({name:nm},{merge:true}).catch(()=>{});resolve({db,assets,user})}else show('login')});
+ auth.onAuthStateChanged(async u=>{if(u){me=u;const OW=(window.TRIP_OWNERS||[]).map(x=>String(x).toLowerCase());window.__GUEST=OW.length>0&&!OW.includes(String(u.email||'').toLowerCase());document.body.classList.toggle('guest',window.__GUEST);S.hidden=true;const nm=(localStorage.getItem('trip-fb-name')||'').trim();if(nm)doc('users/'+u.uid).set({name:nm},{merge:true}).catch(()=>{});resolve({db,assets,user})}else show('login')});
  $('fbgo').onclick=async()=>{const e=$('fbem').value.trim(),p=$('fbpw').value,nm=$('fbnm').value.trim();if(nm)try{localStorage.setItem('trip-fb-name',nm)}catch(x){}$('fbmsg').textContent='מתחבר...';try{await auth.signInWithEmailAndPassword(e,p)}catch(x){$('fbmsg').textContent='ההתחברות נכשלה. כדאי לבדוק את המייל והסיסמה.'}};
  window.__logout=()=>auth.signOut();
 }
@@ -377,7 +377,8 @@ main{max-width:620px;margin:0 auto;padding:0 max(5vw,16px) 120px}
 .doc{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;min-height:44px}
 .doc img,.doc .pdf{flex:none;width:48px;height:48px;object-fit:cover;border-radius:8px}
 .doc .pdf{display:grid;place-items:center;background:var(--red);color:#fff;font-size:12px;font-weight:700}
-.lodge{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;background:var(--card,#f7f7f7);border:2px solid var(--line);border-radius:14px;padding:10px 12px}.lodge>div{min-width:0;line-height:1.45;overflow-wrap:anywhere}.lodge small{display:block;font-size:13px;color:var(--mute)}.lodge a{display:block;color:var(--blue,#1899d6)}.hdocs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.hdoc{display:flex;flex-direction:column;align-items:center}.hdoc img,.hdoc .pdf{width:96px;height:96px;object-fit:cover;object-position:top;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center}.hdoc .pdf{background:var(--red);color:#fff;font-weight:700}.lodge a.hlink{display:inline-flex;margin-top:6px;color:var(--blue,#1899d6);text-decoration:none}.lodge .cfree{color:var(--greend,#58a700);font-weight:700}.calert{background:#fff4d6;border:2px solid #ffc800;color:#7a5a00;border-radius:14px;padding:10px 12px;margin:10px 0;line-height:1.45}.lodr{flex:1;min-width:0;line-height:1.4}.lodr small{display:block;font-size:12px;color:var(--mute)}
+.lodge{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;background:var(--card,#f7f7f7);border:2px solid var(--line);border-radius:14px;padding:10px 12px}.lodge>div{min-width:0;line-height:1.45;overflow-wrap:anywhere}.lodge small{display:block;font-size:13px;color:var(--mute)}.lodge a{display:block;color:var(--blue,#1899d6)}.hdocs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.hdoc{display:flex;flex-direction:column;align-items:center}.hdoc img,.hdoc .pdf{width:96px;height:96px;object-fit:cover;object-position:top;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center}.hdoc .pdf{background:var(--red);color:#fff;font-weight:700}.lodge a.hlink{display:inline-flex;margin-top:6px;color:var(--blue,#1899d6);text-decoration:none}.lodge .cfree{color:var(--greend,#58a700);font-weight:700}body.guest .tabs button:not([data-t=path]):not([data-t=jr]){display:none}
+.calert{background:#fff4d6;border:2px solid #ffc800;color:#7a5a00;border-radius:14px;padding:10px 12px;margin:10px 0;line-height:1.45}.lodr{flex:1;min-width:0;line-height:1.4}.lodr small{display:block;font-size:12px;color:var(--mute)}
 .note{flex:1;min-width:0;line-height:1.45;overflow-wrap:anywhere;padding:6px 0} .note a{color:var(--blue,#1899d6)} .note small{display:block;font-size:12px;color:var(--mute);margin-top:2px} .doc small{display:block;font-size:12px;color:var(--mute)}
 .doc:not(:has(img))::before{content:"";width:0}
 .pkr{display:flex;align-items:center;gap:6px}
@@ -538,7 +539,7 @@ function hdr(){document.getElementById('cDays').textContent=Object.keys(S.done).
 const OFF=[0,46,70,46,0,-46,-70,-46];
 function pathView(){
  const c=cur();let k=0;
- return (todayN()?cancelAlerts(todayN()):hotelsAll().filter(h=>h.cancel&&h.cancel>=iso(new Date())&&(new Date(h.cancel)-new Date())<3*864e5).map(h=>`<div class="calert">ביטול חינם עד ${esc(dm(h.cancel))}: <b>${esc(h.name||h.sleep||'מלון')}</b></div>`).join(''))+todayCard()+byUnit.map(({u,days})=>{
+ return (window.__GUEST?'':todayN()?cancelAlerts(todayN()):hotelsAll().filter(h=>h.cancel&&h.cancel>=iso(new Date())&&(new Date(h.cancel)-new Date())<3*864e5).map(h=>`<div class="calert">ביטול חינם עד ${esc(dm(h.cancel))}: <b>${esc(h.name||h.sleep||'מלון')}</b></div>`).join(''))+todayCard()+byUnit.map(({u,days})=>{
   const m=u.head.match(/^שלב (\d+) · (.*)$/);
   return `<section style="${vars(u.id)}"><div class="unit"><small>${esc(m?'שלב '+m[1]:'')}</small><h2>${esc(u.title)}</h2><p>${esc(m?m[2]:u.head)}</p>${u.tip?`<button class="info" data-tip="${esc(u.id)}" aria-label="מה להזמין בשלב הזה"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="#fff" stroke-width="2"/><path d="M9 11h7M9 15h7" stroke="#fff" stroke-width="2"/></svg></button><div class="tip" id="tip-${esc(u.id)}" hidden>${esc(u.tip)}</div>`:''}</div>
   <div class="path">${days.map(d0=>{const d=dayAt(d0.n);const st=S.done[d.n]?'done':(d.n===c?'cur':((DAYS[d.n]||{}).am?'half':'todo'));const o=OFF[k++%8];
@@ -554,6 +555,7 @@ function collView(){
 }
 function entries(n){return J.filter(e=>e.day===n)}
 function entHtml(e){const who=e.by&&NAMES[e.by]?esc(NAMES[e.by])+' · ':'';const t=new Date(e.at);const ts=isNaN(t)?'':t.toLocaleDateString('he-IL')+' '+t.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});if(JED===e.id)return `<div class="ent"><textarea class="mnote" style="margin-top:0;min-height:110px" id="jed-${esc(e.id)}">${esc(e.text)}</textarea><div class="m"><span>${who}${esc(ts)}</span><span><button data-jcx="1">ביטול</button> <button data-jsv="${esc(e.id)}" style="color:var(--greend);font-weight:700">שמירה</button></span></div></div>`;
+ if(window.__GUEST)return `<div class="ent">${esc(e.text)}<div class="m"><span>${who}${esc(ts)}</span></div></div>`;
  return `<div class="ent">${esc(e.text)}<div class="m"><span>${who}${esc(ts)}${e.edited?' · נערך':''}</span><span><button data-jed="${esc(e.id)}">עריכה</button> <button data-del="${esc(e.id)}">מחיקה</button></span></div></div>`}
 let JED=null;
 async function editEntry(id,text){text=(text||'').trim();const e=J.find(x=>x.id===id);JED=null;if(!e||!text){refresh();return}e.text=text;e.edited=new Date().toISOString();saveJLocal();refresh();if(e.local||!jcol)return;try{await jcol.doc(id).update({text,edited:e.edited})}catch(x){}}
@@ -593,7 +595,7 @@ async function addExp(n,amt,cur,note,cat,fk){amt=parseFloat(amt);if(!(amt>0))ret
  E.push({...e,id:'l'+Date.now(),local:true});saveELocal();refresh()}
 async function delExp(id){const e=E.find(x=>x.id===id);if(!e)return;if(e.local||!mcol){E=E.filter(x=>x.id!==id);saveELocal();refresh();return}try{await mcol.doc(id).delete()}catch(x){}}
 function jrView(){const days=D.days.filter(d=>entries(d.n).length);
- return `<div class="sec"><h2>היומן שלנו</h2><p class="sub">${J.length?J.length+' רשומות':'עוד אין רשומות. כאן נשמר כל מה שתכתבו או תכתיבו על הימים בטיול.'}</p>${jForm(0,true)}${days.map(d=>`<div class="jday" style="${vars(d.unit)}"><div class="dg">יום ${d.n} · ${esc(d.date)} · ${esc(d.title)}</div>${entries(d.n).map(entHtml).join('')}</div>`).join('')}</div>`}
+ return `<div class="sec"><h2>היומן שלנו</h2><p class="sub">${J.length?J.length+' רשומות':'עוד אין רשומות. כאן נשמר כל מה שתכתבו או תכתיבו על הימים בטיול.'}</p>${window.__GUEST?'':jForm(0,true)}${days.map(d=>`<div class="jday" style="${vars(d.unit)}"><div class="dg">יום ${d.n} · ${esc(d.date)} · ${esc(d.title)}</div>${entries(d.n).map(entHtml).join('')}</div>`).join('')}</div>`}
 async function addEntry(n,text){text=text.trim();if(!text||!n)return;const e={day:n,text,at:new Date().toISOString(),by:ME||''};
  if(jcol){try{await jcol.add(e);return}catch(x){}}
  J.push({...e,id:'l'+Date.now(),local:true});saveJLocal();refresh()}
@@ -614,7 +616,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-card],[dat
 function wordsView(){
  return `<div class="sec"><h2>מילים לדרך</h2><p class="sub">מילים שימושיות לכל שלב במסלול.</p>${cardsHtml()}<div class="dg" style="color:var(--ink);margin-top:22px">מילים לפי שלב</div>${D.units.map(u=>V[u.id]?`<div style="${vars(u.id)}"><div class="dg">${esc(u.title)}</div>${V[u.id].map(w=>`<div class="word"><span class="es">${esc(w[0])}</span><span class="he">${esc(w[1])}</span><span class="pr">${esc(w[2])}</span></div>`).join('')}</div>`:'').join('')}</div>`;
 }
-function render(){keep(view,()=>{hdr();view.innerHTML=tab==='path'?pathView():tab==='dates'?datesView():tab==='coll'?collView():tab==='prep'?prepView():tab==='jr'?jrView():tab==='money'?moneyView():tab==='words'?wordsView():pathView();
+function render(){if(window.__GUEST&&tab!=='path'&&tab!=='jr')tab='path';keep(view,()=>{hdr();view.innerHTML=tab==='path'?pathView():tab==='dates'?datesView():tab==='coll'?collView():tab==='prep'?prepView():tab==='jr'?jrView():tab==='money'?moneyView():tab==='words'?wordsView():pathView();
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab))});if(tab==='money'&&document.getElementById('cvamt')&&document.getElementById('cvamt').value)convOut()}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;render();scrollTo(0,0)});
 view.addEventListener('click',e=>{
@@ -798,7 +800,11 @@ function draw(){if(st)keep(L,drawRaw)}
 const XI='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
 function itemHtml(i){return `<div class="exp"><div class="fi">${i.img?`<img src="${esc(bu(i.img))}" alt="${esc(i.name||'מנה')}">`:''}<b>${esc(i.name||'מנה')}</b></div><button data-idel="${esc(i.id)}">מחיקה</button></div>`}
 function aniCount(k){let c=0;for(const n in DAYS){const a=(DAYS[n]||{}).ani;if(a&&a[k])c+=+a[k]||0}return c}
-function drawRaw(){
+function guestRaw(){const d=dayAt(st.n),n=d.n;
+ const body=`<div class="kick">יום ${n} · ${esc(d.wd)} ${esc(d.date)} · ${esc(unitOf[d.unit].title)}</div><h3>${esc(d.title)}</h3>${d.sleep?`<div class="hint" style="margin:0">לינה: ${esc(d.sleep)}</div>`:''}<h4>התוכנית</h4>${d.rows.map(r=>`<div class="step"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}</div></div>`).join('')}${entries(n).length?`<h4>מהיומן</h4>${entries(n).map(entHtml).join('')}`:''}`;
+ L.className='ls';L.setAttribute('style',vars(d.unit));
+ L.innerHTML=`<div class="lh"><button class="x" id="cls" aria-label="סגירה">${XI}</button></div><div class="lb">${body}</div><div class="lf"><div class="in"><button class="go" id="cls2">סגירה</button></div></div>`}
+function drawRaw(){if(window.__GUEST)return guestRaw();
  const d=dayAt(st.n),n=d.n,x=DAYS[n]||{};let body='',foot='';
  const head=`<div class="kick">יום ${n} · ${esc(d.wd)} ${esc(d.date)} · ${esc(unitOf[d.unit].title)}</div><h3>${esc(d.title)}</h3>${d.own?`<div class="hint" style="margin:0">במקום: ${esc(d.orig.title)}</div>`:''}`;
  if(st.mode==='am'){

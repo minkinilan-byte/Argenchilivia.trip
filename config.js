@@ -7,3 +7,5 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "276265310252",
   appId: "1:276265310252:web:417fdc86bcddd404809989"
 };
+// מי יכול לראות הכול ולערוך. כל משתמש אחר נכנס כאורח: רק מסלול ויומן, בלי עריכה
+window.TRIP_OWNERS = ["minkinilan@gmail.com", "ilanminkin1@mail.tau.ac.il", "rotem.marinov@gmail.com"];
