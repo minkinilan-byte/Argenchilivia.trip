@@ -377,7 +377,7 @@ main{max-width:620px;margin:0 auto;padding:0 max(5vw,16px) 120px}
 .doc{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;min-height:44px}
 .doc img,.doc .pdf{flex:none;width:48px;height:48px;object-fit:cover;border-radius:8px}
 .doc .pdf{display:grid;place-items:center;background:var(--red);color:#fff;font-size:12px;font-weight:700}
-.doc small{display:block;font-size:12px;color:var(--mute)}
+.note{flex:1;min-width:0;line-height:1.45;overflow-wrap:anywhere;padding:6px 0} .note a{color:var(--blue,#1899d6)} .note small{display:block;font-size:12px;color:var(--mute);margin-top:2px} .doc small{display:block;font-size:12px;color:var(--mute)}
 .doc:not(:has(img))::before{content:"";width:0}
 .pkr{display:flex;align-items:center;gap:6px}
 .pkr .chk{flex:1}
@@ -615,6 +615,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 view.addEventListener('click',e=>{
  const d=e.target.closest('[data-day]');if(d){openLesson(+d.dataset.day);return}
  const gt=e.target.closest('[data-goto]');if(gt){tab=gt.dataset.goto;prepTab='book';render();scrollTo(0,0);return}
+ const gn=e.target.closest('[data-gnote]');if(gn){const t=document.getElementById('gnote');const v=t&&t.value.trim();if(!v)return;t.value='';const pid=+((document.getElementById('dday')||{}).value||0);addItem({kind:'note',pid,day:pid,text:v});return}
  const idl=e.target.closest('[data-idel]');if(idl){if(idl.dataset.sure)delItem(idl.dataset.idel);else{idl.dataset.sure=1;idl.textContent='בטוח? למחוק'}return}
  const pt=e.target.closest('[data-ptab]');if(pt){prepTab=pt.dataset.ptab;render();return}
  if(e.target.closest('#bkonly')){bkOnly=!bkOnly;render();return}
@@ -745,10 +746,13 @@ function sosView(){const f=(k,l,ph,t='text')=>`<label class="hint" for="em-${k}"
  <p class="hint">בלה פאס ובאויוני הגובה מעל 3,600 מטר. כאב ראש חזק, בלבול או קוצר נשימה במנוחה הם סיבה לרדת ולפנות לרופא.</p>`}
 const DCAT=[['flight','כרטיסי טיסה'],['pass','דרכונים ותעודות'],['ins','ביטוח'],['car','רכב ונהיגה'],['book','הזמנות ואישורים'],['other','אחר']];
 function docRow(i){const d=i.pid?byN[i.pid]:null;return `<div class="exp"><a class="doc" href="${esc(bu(i.img))}" target="_blank" rel="noopener">${i.pdf?'<span class="pdf">PDF</span>':`<img src="${esc(bu(i.img))}" alt="">`}<span><b>${esc(i.name||'מסמך')}</b>${d?`<small>יום ${d.n} · ${esc(d.date)} · ${esc(d.title)}</small>`:''}</span></a><button data-idel="${esc(i.id)}">מחיקה</button></div>`}
+const linky=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\n/g,'<br>');
+function noteRow(i,withDay){const d=withDay&&i.pid?byN[i.pid]:null;return `<div class="exp"><div class="note">${linky(i.text||'')}${d?`<small>יום ${d.n} · ${esc(d.date)} · ${esc(d.title)}</small>`:''}</div><button data-idel="${esc(i.id)}">מחיקה</button></div>`}
 function docsView(){const docs=IT.filter(i=>i.kind==='doc');const cat=i=>i.cat||(i.pid?'book':'other');
  return `<p class="sub">כל המסמכים במקום אחד: כרטיסי טיסה, דרכונים, ביטוח והזמנות. מסמך שמצורף ליום מסוים מופיע גם בבוקר של אותו יום.</p>
  ${AS?`<div class="jbox"><label class="hint" for="dnm">שם המסמך</label><input class="mnote" style="margin-top:2px" id="dnm" placeholder="למשל: כרטיס טיסה מדריד–בואנוס איירס"><div class="mrow" style="margin-top:8px;grid-template-columns:1fr 1fr"><select id="dcat" aria-label="סוג">${DCAT.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select><select id="dday" aria-label="יום"><option value="0">לא קשור ליום מסוים</option>${D.days.map(d=>`<option value="${d.n}">יום ${d.n} · ${esc(d.date)} · ${esc(d.title)}</option>`).join('')}</select></div><label class="go full" style="margin-top:10px;display:flex;justify-content:center;align-items:center">צירוף קובץ או צילום<input type="file" accept="image/*,application/pdf" multiple data-updoc="1" hidden></label><p class="hint" id="dst"></p></div>`:'<p class="hint">צירוף מסמכים זמין למי שיש לו הרשאת עריכה לאפליקציה.</p>'}
- ${docs.length?DCAT.map(c=>{const its=docs.filter(i=>cat(i)===c[0]);return its.length?`<div class="dg" style="color:var(--ink)">${c[1]}</div>${its.map(docRow).join('')}`:''}).join(''):'<p class="hint">עוד אין מסמכים.</p>'}`}
+ <div class="jbox" style="margin-top:12px"><label class="hint" for="gnote">פתק או קישור, ליום שנבחר למעלה או כללי</label><textarea class="mnote" style="margin-top:2px" id="gnote" rows="2" placeholder="למשל: מספר הזמנה, כתובת של מלון, או קישור לאתר"></textarea><button class="go full" data-gnote="1" style="margin-top:10px">הוספת פתק או קישור</button></div>
+ ${docs.length?DCAT.map(c=>{const its=docs.filter(i=>cat(i)===c[0]);return its.length?`<div class="dg" style="color:var(--ink)">${c[1]}</div>${its.map(docRow).join('')}`:''}).join(''):'<p class="hint">עוד אין מסמכים.</p>'}${IT.some(i=>i.kind==='note')?`<div class="dg" style="color:var(--ink)">פתקים וקישורים</div>${IT.filter(i=>i.kind==='note').sort((x,y)=>(x.pid||0)-(y.pid||0)).map(i=>noteRow(i,true)).join('')}`:''}`}
 async function upDocs(files){if(!AS||!files.length)return;const msg=t=>{const o=document.getElementById('dst');if(o)o.textContent=t};const nmE=document.getElementById('dnm');const base=(nmE&&nmE.value.trim())||'';const cat=(document.getElementById('dcat')||{}).value||'other';const pid=+((document.getElementById('dday')||{}).value||0);
  for(let k=0;k<files.length;k++){msg(`מעלה ${k+1} מתוך ${files.length}...`);try{const f=files[k],pdf=f.type==='application/pdf';const b=pdf?f:await shrink(f,2400);const r=await AS.upload(b,{type:pdf?'application/pdf':'image/jpeg'});
   await addItem({kind:'doc',cat,pid,day:pid,pdf,name:(base&&files.length>1?base+' '+(k+1):base)||(f.name||'').replace(/\.[^.]+$/,''),img:r.id})}catch(e){msg('ההעלאה נכשלה. אפשר לנסות שוב.');return}}
@@ -787,6 +791,7 @@ function drawRaw(){
   :`<h4>התוכנית הכללית</h4>${d.rows.map(r=>`<div class="step"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}</div></div>`).join('')}`+(d.tips.length?`<h4>דגשים חשובים</h4>${d.tips.map(t=>`<div class="tipc">${esc(t)}</div>`).join('')}`:''))
   +`<h4>מפה</h4>${mid?`<img class="mapimg" src="${esc(bu(mid))}" alt="מפת היום: ${esc(d.title)}">`:''}<div class="btns"><a class="go2" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.q+(d.country?', '+d.country:''))}">פתיחה במפות Google</a><a class="go2" target="_blank" rel="noopener" href="${windy(d)}">תחזית ורוח ב-Windy</a>${AS?`<label class="go2">${mid?'החלפת מפה':'הוספת מפה'}<input type="file" accept="image/*" data-up="map" hidden></label>`:''}</div><p class="hint" id="upst"></p>`
   +`<h4>מסמכים</h4>${IT.filter(i=>i.kind==='doc'&&i.pid===d.pid).map(i=>`<div class="exp"><a class="doc" href="${esc(bu(i.img))}" target="_blank" rel="noopener">${i.pdf?'<span class="pdf">PDF</span>':`<img src="${esc(bu(i.img))}" alt="">`}<b>${esc(i.name||'מסמך')}</b></a><button data-idel="${esc(i.id)}">מחיקה</button></div>`).join('')}${AS?`<div class="mrow" style="grid-template-columns:1fr auto"><input id="docnm" placeholder="שם המסמך, למשל: כרטיס לקטמרן"><label class="go2">צירוף<input type="file" accept="image/*,application/pdf" data-up="doc" multiple hidden></label></div><p class="hint" id="upst2"></p>`:'<p class="hint">צירוף מסמכים זמין למי שיש לו הרשאת עריכה לאפליקציה.</p>'}`
+  +`<h4>פתקים וקישורים</h4>${IT.filter(i=>i.kind==='note'&&i.pid===d.pid).map(noteRow).join('')}<div class="mrow" style="grid-template-columns:1fr auto;align-items:start"><textarea id="notein" class="mnote" style="margin-top:0" rows="2" placeholder="טקסט או קישור, למשל מספר הזמנה או כתובת של אתר"></textarea><button class="go2" id="notesave">הוספה</button></div>`
   ;
   foot=x.am||S.done[n]?`<button class="go" data-mode="pm">לסיכום הערב</button>`:`<button class="go" id="amok">יוצאים לדרך</button>`;
  }else{
@@ -835,6 +840,7 @@ L.addEventListener('click',e=>{
  if(b.dataset.fd){const k=b.dataset.fd;x.fd=x.fd||{};if(x.fd[k])delete x.fd[k];else{x.fd[k]=true;S.foods[k]=true;save()}dset(n);draw();return}
  if(b.dataset.ani){const k=b.dataset.ani;x.ani=x.ani||{};const c=Math.max(0,(+x.ani[k]||0)+(+b.dataset.d));if(c)x.ani[k]=c;else delete x.ani[k];if(c){S.animals[k]=true;save()}dset(n);draw();return}
  if(b.id==='foodadd'){const t=document.getElementById('foodin');const v=t.value.trim();if(!v)return;t.value='';addItem({day:n,kind:'food',name:v});return}
+ if(b.id==='notesave'){const t=L.querySelector('#notein');const v=t.value.trim();if(!v)return;t.value='';addItem({kind:'note',pid:dayAt(n).pid,day:n,text:v});return}
  if(b.dataset.idel){sure(b,()=>delItem(b.dataset.idel));return}
  if(b.id==='msave'){const a=L.querySelector('#mamt'),no=L.querySelector('#mnote');const v=[a.value,L.querySelector('#mcur').value,no.value,L.querySelector('#mcat').value];a.value='';no.value='';addExp(n,v[0],v[1],v[2],v[3]);return}
  if(b.dataset.mdel){sure(b,()=>delExp(b.dataset.mdel));return}
