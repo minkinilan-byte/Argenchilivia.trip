@@ -553,7 +553,10 @@ function collView(){
  return `<div class="sec">${grp('חיות שראינו','animals',CO.animals,'a',i=>`<svg class="a" viewBox="0 0 200 150">${i.s}</svg>`)}${grp('מאכלים שטעמנו','foods',CO.foods,'f',i=>`<svg class="f" viewBox="0 0 80 80">${i.s}</svg>`)}${grp('מדינות שקיבלנו בהן חותמת','countries',FL.map(f=>({k:f[0],n:f[1],s:f[2]})),'g',i=>`<svg class="g" viewBox="0 0 60 40">${i.s}</svg>`)}</div>`;
 }
 function entries(n){return J.filter(e=>e.day===n)}
-function entHtml(e){const who=e.by&&NAMES[e.by]?esc(NAMES[e.by])+' · ':'';const t=new Date(e.at);const ts=isNaN(t)?'':t.toLocaleDateString('he-IL')+' '+t.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});return `<div class="ent">${esc(e.text)}<div class="m"><span>${who}${esc(ts)}</span><button data-del="${esc(e.id)}">מחיקה</button></div></div>`}
+function entHtml(e){const who=e.by&&NAMES[e.by]?esc(NAMES[e.by])+' · ':'';const t=new Date(e.at);const ts=isNaN(t)?'':t.toLocaleDateString('he-IL')+' '+t.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});if(JED===e.id)return `<div class="ent"><textarea class="mnote" style="margin-top:0;min-height:110px" id="jed-${esc(e.id)}">${esc(e.text)}</textarea><div class="m"><span>${who}${esc(ts)}</span><span><button data-jcx="1">ביטול</button> <button data-jsv="${esc(e.id)}" style="color:var(--greend);font-weight:700">שמירה</button></span></div></div>`;
+ return `<div class="ent">${esc(e.text)}<div class="m"><span>${who}${esc(ts)}${e.edited?' · נערך':''}</span><span><button data-jed="${esc(e.id)}">עריכה</button> <button data-del="${esc(e.id)}">מחיקה</button></span></div></div>`}
+let JED=null;
+async function editEntry(id,text){text=(text||'').trim();const e=J.find(x=>x.id===id);JED=null;if(!e||!text){refresh();return}e.text=text;e.edited=new Date().toISOString();saveJLocal();refresh();if(e.local||!jcol)return;try{await jcol.doc(id).update({text,edited:e.edited})}catch(x){}}
 function jForm(n,withPick){const c=cur()||56;return `<div class="jbox">${withPick?`<label class="hint" for="jday">על איזה יום?</label><select id="jday">${D.days.map(d=>`<option value="${d.n}" ${d.n===(todayN()||c)?'selected':''}>יום ${d.n} · ${esc(d.date)} · ${esc(d.title)}</option>`).join('')}</select>`:''}<label for="jtext" class="hint">איך היה? לוחצים על המיקרופון במקלדת של הטלפון ומדברים, והטלפון מקליד בשבילכם.</label><textarea id="jtext" placeholder="מה ראינו, מה אכלנו, מה הצחיק אותנו..."></textarea><button class="go" id="jsave" data-n="${n||''}" style="margin-top:10px">שמירה ביומן</button></div>`}
 function todayN(){const t=new Date();const s=new Date(2027,0,12);const n=Math.floor((new Date(t.getFullYear(),t.getMonth(),t.getDate())-s)/864e5)+1;return n>=1&&n<=56?n:0}
 function dayLabel(n){if(!n)return 'לפני הטיול';const d=D.days.find(x=>x.n===n);return `יום ${n} · ${d.date}`}
@@ -633,6 +636,9 @@ view.addEventListener('click',e=>{
  if(e.target.id==='ordreset'){ORD={};ls('-o',ORD);if(oref)oref.set({ord:{}}).catch(()=>{});render();return}
  const md=e.target.closest('[data-mdel]');if(md){if(md.dataset.sure)delExp(md.dataset.mdel);else{md.dataset.sure=1;md.textContent='בטוח? למחוק'}return}
  if(e.target.id==='jsave'){const n=+document.getElementById('jday').value;addEntry(n,document.getElementById('jtext').value);document.getElementById('jtext').value='';return}
+ const je=e.target.closest('[data-jed]');if(je){JED=je.dataset.jed;refresh();const t=document.getElementById('jed-'+JED);if(t)t.focus();return}
+ if(e.target.closest('[data-jcx]')){JED=null;refresh();return}
+ const js=e.target.closest('[data-jsv]');if(js){const t=document.getElementById('jed-'+js.dataset.jsv);editEntry(js.dataset.jsv,t&&t.value);return}
  const dl=e.target.closest('[data-del]');if(dl){if(dl.dataset.sure){delEntry(dl.dataset.del)}else{dl.dataset.sure=1;dl.textContent='בטוח? למחוק'}return}
  if(e.target.id==='reset'){document.getElementById('rq').hidden=false;return}
  if(e.target.id==='ry'){S={done:{},xp:0,animals:{},foods:{},countries:{}};save();render()}
@@ -867,6 +873,9 @@ L.addEventListener('click',e=>{
  if(b.id==='msave'){const a=L.querySelector('#mamt'),no=L.querySelector('#mnote');const v=[a.value,L.querySelector('#mcur').value,no.value,L.querySelector('#mcat').value];a.value='';no.value='';addExp(n,v[0],v[1],v[2],v[3]);return}
  if(b.dataset.mdel){sure(b,()=>delExp(b.dataset.mdel));return}
  if(b.id==='jsave'){const t=L.querySelector('#jtext');const v=t.value;t.value='';addEntry(n,v);return}
+ if(b.dataset.jed){JED=b.dataset.jed;draw();const t=L.querySelector('#jed-'+JED);if(t)t.focus();return}
+ if(b.dataset.jcx){JED=null;draw();return}
+ if(b.dataset.jsv){const t=L.querySelector('#jed-'+b.dataset.jsv);editEntry(b.dataset.jsv,t&&t.value);draw();return}
  if(b.dataset.del){sure(b,()=>delEntry(b.dataset.del));return}
  if(b.id==='finish'){if(!S.done[n]){S.done[n]=true;S.xp+=10}save();close()}
 });
