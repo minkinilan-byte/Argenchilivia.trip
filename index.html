@@ -377,9 +377,11 @@ main{max-width:620px;margin:0 auto;padding:0 max(5vw,16px) 120px}
 .doc{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;min-height:44px}
 .doc img,.doc .pdf{flex:none;width:48px;height:48px;object-fit:cover;border-radius:8px}
 .doc .pdf{display:grid;place-items:center;background:var(--red);color:#fff;font-size:12px;font-weight:700}
-.lodge{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;background:var(--card,#f7f7f7);border:2px solid var(--line);border-radius:14px;padding:10px 12px}.lodge>div{min-width:0;line-height:1.45;overflow-wrap:anywhere}.lodge small{display:block;font-size:13px;color:var(--mute)}.lodge a{display:block;color:var(--blue,#1899d6)}.hdocs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.hdoc{display:flex;flex-direction:column;align-items:center}.hdoc img,.hdoc .pdf{width:96px;height:96px;object-fit:cover;object-position:top;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center}.hdoc .pdf{background:var(--red);color:#fff;font-weight:700}.lodge a.hlink{display:inline-flex;margin-top:6px;color:var(--blue,#1899d6);text-decoration:none}.lodge .cfree{color:var(--greend,#58a700);font-weight:700}body.guest .tabs button:not([data-t=path]):not([data-t=jr]):not([data-t=map]){display:none}
+.lodge{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;background:var(--card,#f7f7f7);border:2px solid var(--line);border-radius:14px;padding:10px 12px}.lodge>div{min-width:0;line-height:1.45;overflow-wrap:anywhere}.lodge small{display:block;font-size:13px;color:var(--mute)}.lodge a{display:block;color:var(--blue,#1899d6)}.hdocs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.hdoc{display:flex;flex-direction:column;align-items:center}.hdoc img,.hdoc .pdf{width:96px;height:96px;object-fit:cover;object-position:top;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center}.hdoc .pdf{background:var(--red);color:#fff;font-weight:700}.lodge a.hlink{display:inline-flex;margin-top:6px;color:var(--blue,#1899d6);text-decoration:none}.lodge .cfree{color:var(--greend,#58a700);font-weight:700}body.guest .tabs button:not([data-t=path]):not([data-t=jr]){display:none}
 #tmap{height:58vh;border-radius:16px;overflow:hidden;margin:10px 0;border:2px solid #e5e5e5}
 .ckb{display:block;width:100%;margin:8px 0}
+.jpin span{display:block;width:22px;height:22px;border-radius:50%;background:#ff9600;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.jpin span::after{content:'';display:block;width:8px;height:8px;margin:4px auto 0;border-radius:2px;background:#fff}
 .ckl{font-size:14px;color:#555;padding:8px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .ckl button{background:none;border:0;color:#c33;font:inherit;font-size:13px}
 .calert{background:#fff4d6;border:2px solid #ffc800;color:#7a5a00;border-radius:14px;padding:10px 12px;margin:10px 0;line-height:1.45}.lodr{flex:1;min-width:0;line-height:1.4}.lodr small{display:block;font-size:12px;color:var(--mute)}
@@ -473,13 +475,10 @@ main{max-width:620px;margin:0 auto;padding:0 max(5vw,16px) 120px}
 <main id="view"></main>
 <nav class="tabs" aria-label="ניווט">
 <button data-t="path" aria-current="true"><svg viewBox="0 0 24 24"><path d="M12 3 3 9l9 6 9-6z" fill="currentColor"/><path d="M5 12v5l7 4 7-4v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>מסלול</button>
-<button data-t="dates"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/></svg>תאריכים</button>
-<button data-t="prep"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 9.5l1.6 1.6 3-3M8.5 15.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>הכנות</button>
+<button data-t="jr"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 9h6M9 13h6" stroke="currentColor" stroke-width="2"/></svg>יומן ומפה</button>
 <button data-t="coll"><svg viewBox="0 0 24 24"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="currentColor"/></svg>אוסף</button>
-<button data-t="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12.5" r="2.6" fill="currentColor"/></svg>כסף</button>
-<button data-t="jr"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 9h6M9 13h6" stroke="currentColor" stroke-width="2"/></svg>יומן</button>
-<button data-t="map"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg>מפה</button>
 <button data-t="words"><svg viewBox="0 0 24 24"><path d="M4 5h9v6H8l-4 3zM11 13h9v6l-4-3h-5z" fill="currentColor"/></svg>מילים</button>
+<button data-t="prep"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 9.5l1.6 1.6 3-3M8.5 15.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>הכנות וכסף</button>
 </nav>
 <div id="lesson" hidden></div>
 
@@ -544,9 +543,12 @@ function vars(id){const c=COL[id]||COL.home;return `--u:${c[0]};--ud:${c[1]}`}
 const view=document.getElementById('view');
 function hdr(){document.getElementById('cDays').textContent=Object.keys(S.done).length+'/56';document.getElementById('cXp').textContent=S.xp}
 const OFF=[0,46,70,46,0,-46,-70,-46];
+let pathMode='path';
 function pathView(){
  const c=cur();let k=0;
- return (window.__GUEST?'':todayN()?cancelAlerts(todayN()):hotelsAll().filter(h=>h.cancel&&h.cancel>=iso(new Date())&&(new Date(h.cancel)-new Date())<3*864e5).map(h=>`<div class="calert">ביטול חינם עד ${esc(dm(h.cancel))}: <b>${esc(h.name||h.sleep||'מלון')}</b></div>`).join(''))+todayCard()+byUnit.map(({u,days})=>{
+ const tg=`<div class="seg" style="margin:12px auto 4px;max-width:420px"><button data-pmode="path" aria-pressed="${pathMode==='path'}">מסלול</button><button data-pmode="list" aria-pressed="${pathMode==='list'}">רשימת תאריכים</button></div>`;
+ if(pathMode==='list')return tg+datesView();
+ return tg+(window.__GUEST?'':todayN()?cancelAlerts(todayN()):hotelsAll().filter(h=>h.cancel&&h.cancel>=iso(new Date())&&(new Date(h.cancel)-new Date())<3*864e5).map(h=>`<div class="calert">ביטול חינם עד ${esc(dm(h.cancel))}: <b>${esc(h.name||h.sleep||'מלון')}</b></div>`).join(''))+todayCard()+byUnit.map(({u,days})=>{
   const m=u.head.match(/^שלב (\d+) · (.*)$/);
   return `<section style="${vars(u.id)}"><div class="unit"><small>${esc(m?'שלב '+m[1]:'')}</small><h2>${esc(u.title)}</h2><p>${esc(m?m[2]:u.head)}</p>${u.tip?`<button class="info" data-tip="${esc(u.id)}" aria-label="מה להזמין בשלב הזה"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="#fff" stroke-width="2"/><path d="M9 11h7M9 15h7" stroke="#fff" stroke-width="2"/></svg></button><div class="tip" id="tip-${esc(u.id)}" hidden>${esc(u.tip)}</div>`:''}</div>
   <div class="path">${days.map(d0=>{const d=dayAt(d0.n);const st=S.done[d.n]?'done':(d.n===c?'cur':((DAYS[d.n]||{}).am?'half':'todo'));const o=OFF[k++%8];
@@ -558,7 +560,7 @@ function datesView(){
 function grp(title,key,items,cls,wrap){const n=items.filter(i=>S[key][i.k]).length;
  return `<h2>${title}</h2><div class="prog"><div class="bar"><i style="width:${Math.round(100*n/items.length)}%"></i></div>${n}/${items.length}</div><div class="grid">${items.map(i=>{const on=!!S[key][i.k];return `<button class="tile ${on?'on':'off'}" data-col="${key}" data-k="${esc(i.k)}" aria-pressed="${on}">${on?`<span class="ok ck">${CHECK}</span>`:''}${wrap(i)}<span>${esc(i.n)}${key==='animals'&&aniCount(i.k)?` · ${aniCount(i.k)}`:''}</span></button>`}).join('')}</div>`}
 function collView(){
- return `<div class="sec">${grp('חיות שראינו','animals',CO.animals,'a',i=>`<svg class="a" viewBox="0 0 200 150">${i.s}</svg>`)}${grp('מאכלים שטעמנו','foods',CO.foods,'f',i=>`<svg class="f" viewBox="0 0 80 80">${i.s}</svg>`)}${grp('מדינות שקיבלנו בהן חותמת','countries',FL.map(f=>({k:f[0],n:f[1],s:f[2]})),'g',i=>`<svg class="g" viewBox="0 0 60 40">${i.s}</svg>`)}</div>`;
+ return `<div class="sec">${grp('חיות שראינו','animals',CO.animals,'a',i=>`<svg class="a" viewBox="0 0 200 150">${i.s}</svg>`)}${grp('מאכלים שטעמנו','foods',CO.foods,'f',i=>`<svg class="f" viewBox="0 0 80 80">${i.s}</svg>`)}${grp('מדינות שקיבלנו בהן חותמת','countries',FL.map(f=>({k:f[0],n:f[1],s:f[2]})),'g',i=>`<svg class="g" viewBox="0 0 60 40">${i.s}</svg>`)}<div style="margin-top:24px"><button class="reset" id="colreset">איפוס האוסף</button></div></div>`;
 }
 function entries(n){return J.filter(e=>e.day===n)}
 function entHtml(e){const who=e.by&&NAMES[e.by]?esc(NAMES[e.by])+' · ':'';const t=new Date(e.at);const ts=isNaN(t)?'':t.toLocaleDateString('he-IL')+' '+t.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});if(JED===e.id)return `<div class="ent"><textarea class="mnote" style="margin-top:0;min-height:110px" id="jed-${esc(e.id)}">${esc(e.text)}</textarea><div class="m"><span>${who}${esc(ts)}</span><span><button data-jcx="1">ביטול</button> <button data-jsv="${esc(e.id)}" style="color:var(--greend);font-weight:700">שמירה</button></span></div></div>`;
@@ -602,7 +604,7 @@ async function addExp(n,amt,cur,note,cat,fk){amt=parseFloat(amt);if(!(amt>0))ret
  E.push({...e,id:'l'+Date.now(),local:true});saveELocal();refresh()}
 async function delExp(id){const e=E.find(x=>x.id===id);if(!e)return;if(e.local||!mcol){E=E.filter(x=>x.id!==id);saveELocal();refresh();return}try{await mcol.doc(id).delete()}catch(x){}}
 function jrView(){const days=D.days.filter(d=>entries(d.n).length);
- return `<div class="sec"><h2>היומן שלנו</h2><p class="sub">${J.length?J.length+' רשומות':'עוד אין רשומות. כאן נשמר כל מה שתכתבו או תכתיבו על הימים בטיול.'}</p>${window.__GUEST?'':jForm(0,true)}${days.map(d=>`<div class="jday" style="${vars(d.unit)}"><div class="dg">יום ${d.n} · ${esc(d.date)} · ${esc(d.title)}</div>${entries(d.n).map(entHtml).join('')}</div>`).join('')}</div>`}
+ return mapView()+`<div class="sec"><h2>היומן שלנו</h2><p class="sub">${J.length?J.length+' רשומות':'עוד אין רשומות. כאן נשמר כל מה שתכתבו או תכתיבו על הימים בטיול.'}</p>${window.__GUEST?'':jForm(0,true)}${days.map(d=>`<div class="jday" style="${vars(d.unit)}"><div class="dg">יום ${d.n} · ${esc(d.date)} · ${esc(d.title)}</div>${entries(d.n).map(entHtml).join('')}</div>`).join('')}</div>`}
 // ---- צ'ק-אין ומפה
 const fmtT=iso=>{const d=new Date(iso);return d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})};
 function ckSorted(){return CK.slice().sort((a,b)=>a.at<b.at?-1:1)}
@@ -614,20 +616,23 @@ async function checkIn(auto){if(window.__GUEST)return;const c=await getPos(!auto
 async function autoCheck(){if(window.__GUEST||!navigator.geolocation)return;try{if(navigator.permissions){const p=await navigator.permissions.query({name:'geolocation'});if(p.state==='denied')return}}catch(e){}
  const last=ckSorted().pop();if(last&&Date.now()-new Date(last.at)<90*60000)return;try{await checkIn(true)}catch(e){}}
 function loadLeaflet(){if(window.L&&window.L.map)return Promise.resolve();if(window.__llp)return window.__llp;return window.__llp=new Promise((r,j)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=r;s.onerror=()=>{window.__llp=null;j()};document.head.appendChild(s)})}
-function mapView(){const pts=ckSorted();
- return `<div style="padding:4px 16px 24px"><h2 style="margin:10px 0 4px">המפה שלנו</h2>
+function jpts(){return J.filter(e=>e.lat!=null&&e.lng!=null).slice().sort((a,b)=>a.at<b.at?-1:1)}
+function mapView(){const pts=ckSorted(),jp=jpts();
+ return `<div style="padding:4px 16px 8px"><h2 style="margin:10px 0 4px">המפה שלנו</h2>
  ${window.__GUEST?'':`<button class="go ckb" id="ckgo">אנחנו כאן</button><div class="hint" id="ckst">האפליקציה שומרת נקודה גם בכל פעם שפותחים אותה (פעם בשעה וחצי לכל היותר, ורק אם זזתם).</div>`}
- <div id="tmap">${pts.length?'':'<div class="hint" style="padding:20px">עוד אין נקודות על המפה.</div>'}</div>
- ${pts.length?`<h4>${pts.length} נקודות</h4>`+pts.slice().reverse().slice(0,30).map(p=>`<div class="ckl"><span>${esc(fmtT(p.at))}${p.day?` · יום ${p.day}`:''}${p.auto?'':' · ידני'}</span>${window.__GUEST?'':`<button data-ckdel="${esc(p.id)}">מחיקה</button>`}</div>`).join(''):''}</div>`}
+ <div id="tmap">${pts.length||jp.length?'':'<div class="hint" style="padding:20px">עוד אין נקודות על המפה.</div>'}</div>
+ ${pts.length?`<details><summary class="hint" style="cursor:pointer">${pts.length} נקודות צ׳ק-אין</summary>`+pts.slice().reverse().slice(0,30).map(p=>`<div class="ckl"><span>${esc(fmtT(p.at))}${p.day?` · יום ${p.day}`:''}${p.auto?'':' · ידני'}</span>${window.__GUEST?'':`<button data-ckdel="${esc(p.id)}">מחיקה</button>`}</div>`).join('')+'</details>':''}</div>`}
 let LM=null;
-async function drawMap(){const el=document.getElementById('tmap');const pts=ckSorted();if(!el||!pts.length)return;
+async function drawMap(){const el=document.getElementById('tmap');const pts=ckSorted(),jp=jpts();if(!el||(!pts.length&&!jp.length))return;
  try{await loadLeaflet()}catch(e){el.innerHTML='<div class="hint" style="padding:20px">המפה צריכה אינטרנט. הנקודות שמורות ויופיעו כשיחזור החיבור.</div>';return}
  if(!document.body.contains(el))return;const LF=window.L;if(LM){try{LM.remove()}catch(e){}}
  LM=LF.map(el,{zoomControl:true});LF.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(LM);
- const ll=pts.map(p=>[p.lat,p.lng]);LF.polyline(ll,{color:'#1cb0f6',weight:4,opacity:.8}).addTo(LM);
+ const ll=pts.map(p=>[p.lat,p.lng]);if(ll.length>1)LF.polyline(ll,{color:'#1cb0f6',weight:4,opacity:.8}).addTo(LM);
  pts.forEach((p,i)=>{const last=i===pts.length-1;LF.circleMarker([p.lat,p.lng],{radius:last?9:5,color:'#fff',weight:2,fillColor:last?'#58cc02':'#1cb0f6',fillOpacity:1}).addTo(LM).bindPopup(fmtT(p.at)+(p.day?' · יום '+p.day:''))});
- if(ll.length===1)LM.setView(ll[0],12);else LM.fitBounds(ll,{padding:[24,24]})}
-async function addEntry(n,text){text=text.trim();if(!text||!n)return;const e={day:n,text,at:new Date().toISOString(),by:ME||''};
+ jp.forEach(e=>{const m=LF.marker([e.lat,e.lng],{icon:LF.divIcon({className:'jpin',html:'<span></span>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(LM);const t=document.createElement('div');t.style.cssText='direction:rtl;text-align:right;max-width:220px;white-space:pre-wrap';t.textContent=(e.day?'יום '+e.day+' · ':'')+fmtT(e.at)+'\n'+(e.text.length>220?e.text.slice(0,220)+'…':e.text);m.bindPopup(t)});
+ const all=ll.concat(jp.map(e=>[e.lat,e.lng]));if(all.length===1)LM.setView(all[0],12);else LM.fitBounds(all,{padding:[24,24]})}
+function quickPos(){return new Promise(res=>{if(!navigator.geolocation)return res(null);let done=false;const t=setTimeout(()=>{if(!done){done=true;res(null)}},7000);navigator.geolocation.getCurrentPosition(p=>{if(!done){done=true;clearTimeout(t);res(p.coords)}},()=>{if(!done){done=true;clearTimeout(t);res(null)}},{enableHighAccuracy:false,timeout:7000,maximumAge:600000})})}
+async function addEntry(n,text){text=text.trim();if(!text||!n)return;const e={day:n,text,at:new Date().toISOString(),by:ME||''};const c=await quickPos();if(c){e.lat=+c.latitude.toFixed(5);e.lng=+c.longitude.toFixed(5)}
  if(jcol){try{await jcol.add(e);return}catch(x){}}
  J.push({...e,id:'l'+Date.now(),local:true});saveJLocal();refresh()}
 async function delEntry(id){const e=J.find(x=>x.id===id);if(!e)return;if(e.local||!jcol){J=J.filter(x=>x.id!==id);saveJLocal();refresh();return}try{await jcol.doc(id).delete()}catch(x){}}
@@ -647,14 +652,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-card],[dat
 function wordsView(){
  return `<div class="sec"><h2>מילים לדרך</h2><p class="sub">מילים שימושיות לכל שלב במסלול.</p>${cardsHtml()}<div class="dg" style="color:var(--ink);margin-top:22px">מילים לפי שלב</div>${D.units.map(u=>V[u.id]?`<div style="${vars(u.id)}"><div class="dg">${esc(u.title)}</div>${V[u.id].map(w=>`<div class="word"><span class="es">${esc(w[0])}</span><span class="he">${esc(w[1])}</span><span class="pr">${esc(w[2])}</span></div>`).join('')}</div>`:'').join('')}</div>`;
 }
-function render(){if(window.__GUEST&&!['path','jr','map'].includes(tab))tab='path';keep(view,()=>{hdr();view.innerHTML=tab==='path'?pathView():tab==='dates'?datesView():tab==='coll'?collView():tab==='prep'?prepView():tab==='jr'?jrView():tab==='money'?moneyView():tab==='words'?wordsView():tab==='map'?mapView():pathView();
- document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab))});if(tab==='map')drawMap();if(tab==='money'&&document.getElementById('cvamt')&&document.getElementById('cvamt').value)convOut()}
+function render(){if(tab==='dates'){pathMode='list';tab='path'}if(tab==='money'){prepMain='money';tab='prep'}if(tab==='map')tab='jr';if(window.__GUEST&&!['path','jr'].includes(tab))tab='path';keep(view,()=>{hdr();view.innerHTML=tab==='path'?pathView():tab==='dates'?datesView():tab==='coll'?collView():tab==='prep'?prepView():tab==='jr'?jrView():tab==='money'?moneyView():tab==='words'?wordsView():tab==='map'?mapView():pathView();
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab))});if(tab==='jr')drawMap();if(tab==='prep'&&prepMain==='money'&&document.getElementById('cvamt')&&document.getElementById('cvamt').value)convOut()}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;render();scrollTo(0,0)});
 view.addEventListener('click',e=>{
  const d=e.target.closest('[data-day]');if(d){openLesson(+d.dataset.day);return}
- const gt=e.target.closest('[data-goto]');if(gt){tab=gt.dataset.goto;prepTab='book';render();scrollTo(0,0);return}
+ const gt=e.target.closest('[data-goto]');if(gt){tab=gt.dataset.goto;prepTab='book';prepMain='prep';render();scrollTo(0,0);return}
  const gn=e.target.closest('[data-gnote]');if(gn){const t=document.getElementById('gnote');const v=t&&t.value.trim();if(!v)return;t.value='';const pid=+((document.getElementById('dday')||{}).value||0);addItem({kind:'note',pid,day:pid,text:v});return}
  const idl=e.target.closest('[data-idel]');if(idl){if(idl.dataset.sure)delItem(idl.dataset.idel);else{idl.dataset.sure=1;idl.textContent='בטוח? למחוק'}return}
+ const pmo=e.target.closest('[data-pmode]');if(pmo){pathMode=pmo.dataset.pmode;render();return}
+ const pma=e.target.closest('[data-pmain]');if(pma){prepMain=pma.dataset.pmain;render();scrollTo(0,0);return}
+ if(e.target.id==='colreset'){if(e.target.dataset.sure){S.animals={};S.foods={};S.countries={};save();for(const k in DAYS){const x=DAYS[k];if(x&&(x.ani||x.fd)){delete x.ani;delete x.fd;dset(k)}}render()}else{e.target.dataset.sure=1;e.target.textContent='בטוח? זה מוחק את כל הסימונים באוסף'}return}
  const pt=e.target.closest('[data-ptab]');if(pt){prepTab=pt.dataset.ptab;render();return}
  if(e.target.closest('#bkonly')){bkOnly=!bkOnly;render();return}
  const bv=e.target.closest('[data-bkv]');if(bv){const k=bv.dataset.bkv;if(BK[k])delete BK[k];else BK[k]=true;ls('-b',BK);if(bref)bref.set({bk:{...BK}}).catch(()=>{});render();return}
@@ -772,7 +780,7 @@ const GEAR=[['ביגוד',['מעיל גשם ורוח','פליז או פוך קל
  ['בריאות וטיפוח',['קרם הגנה חזק','שפתון עם הגנה','ערכת עזרה ראשונה','דוחה יתושים לאיגואסו','מגבת שמתייבשת מהר']],
  ['טכנולוגיה',['מתאם חשמל אוניברסלי','סוללה ניידת','מטענים וכבלים','הרחפן והסוללות שלו','מטען לרכב']],
  ['לנסיעות',['אטמי אוזניים ומסכת עיניים','כרית צוואר לטיסות ולאוטובוסי לילה','מחזיק טלפון לרכב','עט למילוי טפסים בגבולות']]];
-let PR={d:{},x:{prep:[],gear:[]}},EM={},prepTab='book',bkOnly=false,pref=null,eref=null;
+let PR={d:{},x:{prep:[],gear:[]}},EM={},prepTab='book',prepMain='prep',bkOnly=true,pref=null,eref=null;
 for(const [k,f] of [['-p',v=>PR={d:{},x:{prep:[],gear:[]},...v}],['-em',v=>EM=v]]){try{const v=JSON.parse(localStorage.getItem(KEY+k));if(v)f(v)}catch(e){}}
 function prSave(){ls('-p',PR);if(pref)pref.set({p:JSON.parse(JSON.stringify(PR))}).catch(()=>{})}
 function prepItems(which){const src=which==='prep'?PREP:GEAR;const out=src.map((g,gi)=>[g[0],g[1].map((t,i)=>({k:which[0]+gi+'-'+i,t}))]);const x=(PR.x&&PR.x[which])||[];if(x.length)out.push(['שהוספנו',x.map(i=>({k:i.k,t:i.t,own:1}))]);return out}
@@ -817,8 +825,8 @@ async function upDocs(files){if(!AS||!files.length)return;const msg=t=>{const o=
   await addItem({kind:'doc',cat,pid,day:pid,pdf,name:(base&&files.length>1?base+' '+(k+1):base)||(f.name||'').replace(/\.[^.]+$/,''),img:r.id})}catch(e){msg('ההעלאה נכשלה. אפשר לנסות שוב.');return}}
  if(nmE)nmE.value='';msg('נשמר.');refresh()}
 view.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.updoc)upDocs([...e.target.files])});
-function prepView(){const T=[['book','הזמנות'],['docs','מסמכים'],['prep','הכנות'],['gear','ציוד'],['sos','חירום']];
- return `<div class="sec"><h2>${prepTab==='sos'?'מידע לחירום':'מה עוד צריך'}</h2><div class="seg" style="margin:10px 0 16px">${T.map(t=>`<button data-ptab="${t[0]}" aria-pressed="${prepTab===t[0]}">${t[1]}</button>`).join('')}</div>${prepTab==='book'?bookList():prepTab==='docs'?docsView():prepTab==='sos'?sosView():chkList(prepTab)}</div>`}
+function prepView(){const top=`<div class="seg" style="margin:12px auto 0;max-width:420px"><button data-pmain="prep" aria-pressed="${prepMain==='prep'}">הכנות</button><button data-pmain="money" aria-pressed="${prepMain==='money'}">כסף</button></div>`;if(prepMain==='money')return top+moneyView();const T=[['book','הזמנות'],['docs','מסמכים'],['prep','הכנות'],['gear','ציוד'],['sos','חירום']];
+ return top+`<div class="sec"><h2>${prepTab==='sos'?'מידע לחירום':'מה עוד צריך'}</h2><div class="seg" style="margin:10px 0 16px">${T.map(t=>`<button data-ptab="${t[0]}" aria-pressed="${prepTab===t[0]}">${t[1]}</button>`).join('')}</div>${prepTab==='book'?bookList():prepTab==='docs'?docsView():prepTab==='sos'?sosView():chkList(prepTab)}</div>`}
 /* what you may see today */
 const SEE={4:['beaver','woodpecker'],5:['magellanic','gentoo','sealion','commerson'],6:['fox','beaver','goose','woodpecker'],7:['fox','beaver','goose','woodpecker'],8:['beaver','woodpecker'],9:['woodpecker','condor'],10:['condor'],11:['condor'],12:['rhea','guanaco'],13:['guanaco','rhea','flamingo','condor'],14:['condor','guanaco'],15:['puma','guanaco','condor','huemul'],16:['condor','goose'],17:['swan','flamingo','guanaco','rhea','puma'],18:['condor','guanaco'],19:['woodpecker'],20:['woodpecker','condor','huemul'],21:['woodpecker','condor'],22:['rhea','guanaco','greyfox','vizcacha','flamingo'],23:['guanaco','rhea','condor'],24:['guanaco','condor','flamingo'],25:['guanaco','puma','condor','huemul','vizcacha'],26:['huemul','condor'],27:['condor'],28:['hummingbird','woodpecker'],29:['condor','huemul'],30:['huemul','condor'],31:['pudu','hummingbird'],32:['pudu','hummingbird','woodpecker'],33:['pudu','hummingbird'],34:['pudu','hummingbird','woodpecker'],35:['condor','hummingbird'],36:['condor','woodpecker'],37:['condor','woodpecker'],41:['toucan','macaw','coati','butterfly','capuchin'],42:['coati','toucan','butterfly','capuchin'],43:['capuchin','coati','toucan','butterfly','howler'],48:['llama'],49:['llama'],51:['llama','vizcacha'],52:['flamingo','vicuna','llama','vizcacha'],53:['flamingo','vicuna','vizcacha'],54:['llama']};
 function seeHtml(d,n){const ks=SEE[d.pid]||[];if(!ks.length)return '';const ani=(DAYS[n]||{}).ani||{};
