@@ -9,3 +9,5 @@ window.FIREBASE_CONFIG = {
 };
 // מי יכול לראות הכול ולערוך. כל משתמש אחר נכנס כאורח: רק מסלול ויומן, בלי עריכה
 window.TRIP_OWNERS = ["minkinilan@gmail.com", "ilanminkin1@mail.tau.ac.il", "rotem.marinov@gmail.com"];
+// משתמש האורח המשותף. הקוד שמקלידים בכניסה כאורח הוא הסיסמה שלו
+window.TRIP_GUEST_EMAIL = "guest@argenchilivia.app";

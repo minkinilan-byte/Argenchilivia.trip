@@ -15,7 +15,7 @@
 </style>
 <div id="fbl" hidden><div class="bx"><h1>Argenchilivia</h1>
 <div id="fbcfg" hidden><p>פעם ראשונה בטלפון הזה. מדביקים כאן את פרטי Firebase (הבלוק const firebaseConfig מהגדרות הפרויקט).</p><textarea id="fbcfgin" placeholder="const firebaseConfig = { apiKey: ..., projectId: ... }"></textarea><button id="fbcfgsave">שמירה</button></div>
-<div id="fblog" hidden><p>מתחברים פעם אחת, ואחר כך האפליקציה זוכרת אתכם, גם בלי קליטה.</p><input id="fbnm" placeholder="השם שלך (יופיע ביומן)" autocomplete="nickname"><input id="fbem" type="email" placeholder="מייל" autocomplete="username" dir="ltr"><input id="fbpw" type="password" placeholder="סיסמה" autocomplete="current-password" dir="ltr"><button id="fbgo">כניסה</button></div>
+<div id="fblog" hidden><p>מתחברים פעם אחת, ואחר כך האפליקציה זוכרת אתכם, גם בלי קליטה.</p><input id="fbnm" placeholder="השם שלך (יופיע ביומן)" autocomplete="nickname"><input id="fbem" type="email" placeholder="מייל" autocomplete="username" dir="ltr"><input id="fbpw" type="password" placeholder="סיסמה" autocomplete="current-password" dir="ltr"><button id="fbgo">כניסה</button><div style="text-align:center;margin:18px 0 6px;color:#777">אורחים</div><input id="fbgc" type="password" placeholder="קוד אורח" autocomplete="off" dir="ltr"><button id="fbguest" style="background:#1cb0f6;box-shadow:0 4px 0 #1899d6">כניסה כאורח</button></div>
 <div id="fbmsg" role="status"></div></div></div><script>/* Firebase bridge: gives the app the same db/assets/user interface it had */
 (function(){
 const FBV='10.12.2';
@@ -47,6 +47,7 @@ async function start(){
  const user={id:async()=>me&&me.uid,isOwner:()=>true,canEdit:()=>true,profiles:async ids=>{const o={};for(const i of ids){try{const d=await doc('users/'+i).get();o[i]={name:(d.exists&&d.data().name)||''}}catch(e){o[i]={name:''}}}return o}};
  auth.onAuthStateChanged(async u=>{if(u){me=u;const OW=(window.TRIP_OWNERS||[]).map(x=>String(x).toLowerCase());window.__GUEST=OW.length>0&&!OW.includes(String(u.email||'').toLowerCase());document.body.classList.toggle('guest',window.__GUEST);S.hidden=true;const nm=(localStorage.getItem('trip-fb-name')||'').trim();if(nm)doc('users/'+u.uid).set({name:nm},{merge:true}).catch(()=>{});resolve({db,assets,user})}else show('login')});
  $('fbgo').onclick=async()=>{const e=$('fbem').value.trim(),p=$('fbpw').value,nm=$('fbnm').value.trim();if(nm)try{localStorage.setItem('trip-fb-name',nm)}catch(x){}$('fbmsg').textContent='מתחבר...';try{await auth.signInWithEmailAndPassword(e,p)}catch(x){$('fbmsg').textContent='ההתחברות נכשלה. כדאי לבדוק את המייל והסיסמה.'}};
+ $('fbguest').onclick=async()=>{const c=$('fbgc').value.trim();if(!c)return;$('fbmsg').textContent='מתחבר...';try{await auth.signInWithEmailAndPassword(window.TRIP_GUEST_EMAIL||'guest@argenchilivia.app',c)}catch(x){$('fbmsg').textContent='הקוד לא נכון.'}};
  window.__logout=()=>auth.signOut();
 }
 start();
