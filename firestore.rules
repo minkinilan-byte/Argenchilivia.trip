@@ -13,6 +13,10 @@ service cloud.firestore {
     match /trips/main/checkins/{id} { allow read: if signedIn(); }
     match /trips/main/progress/{id} { allow read: if signedIn(); }
     match /trips/main/settings/order { allow read: if signedIn(); }
+    match /trips/main/comments/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+    }
     match /trips/main/users/{id} {
       allow read: if signedIn();
       allow write: if signedIn() && request.auth.uid == id;
