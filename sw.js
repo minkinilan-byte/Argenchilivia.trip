@@ -1,5 +1,5 @@
-const C='trip-v45';
-const CORE=['./','./index.html','./config.js','./manifest.webmanifest','./logo-192.png','./logo-512.png','./logo-180.png',
+const C='trip-v46';
+const CORE=['./','./index.html','./config.js','./private.json','./manifest.webmanifest','./logo-192.png','./logo-512.png','./logo-180.png',
 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{mode:u.startsWith('http')?'no-cors':'same-origin'})).catch(()=>{}))))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});

@@ -11,3 +11,5 @@ window.FIREBASE_CONFIG = {
 window.TRIP_OWNERS = ["minkinilan@gmail.com", "ilanminkin1@mail.tau.ac.il", "rotem.marinov@gmail.com"];
 // משתמש האורח המשותף. הקוד שמקלידים בכניסה כאורח הוא הסיסמה שלו
 window.TRIP_GUEST_EMAIL = "guest@argenchilivia.app";
+// מי רואה את הכפתור של העמוד הפרטי. התוכן עצמו מוצפן ונפתח רק עם קוד
+window.TRIP_PRIVATE = ["minkinilan@gmail.com", "ilanminkin1@mail.tau.ac.il"];
