@@ -489,7 +489,7 @@ body.guest .chip{display:none}
 .cmt{border-top:1px dashed var(--line);margin-top:8px;padding-top:6px;font-size:14px}.cmt .c1{margin:4px 0}.cmt .c1 b{font-weight:700;margin-inline-end:6px}.cmt .c1 small{color:var(--mute);margin-inline-start:6px}.cmt .c1 button{background:none;border:0;color:#c33;font:inherit;font-size:12px}
 .cmf{display:flex;gap:6px;margin-top:6px}.cmf input{flex:1;min-width:0;border:2px solid var(--line);border-radius:10px;padding:8px 10px;font:15px Rubik,Arial,sans-serif;background:var(--card);color:var(--ink)}.cmf button{border:0;border-radius:10px;background:var(--u,#1cb0f6);color:#fff;font:700 14px Rubik,Arial,sans-serif;padding:0 12px}
 .trb{border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0;background:var(--card)}.trb b{font-size:14px;color:var(--u)}.trb ul{margin:6px 0 0;padding-inline-start:20px}.trb li{margin:3px 0}
-#prv{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;overflow-x:clip;padding-top:env(safe-area-inset-top,0px)}#prv[hidden],#prvbtn[hidden]{display:none}#prv .top{top:0}#prv main{padding-bottom:40px}.prvr{display:flex;align-items:center;gap:10px;min-height:48px;margin:6px 0}.prvr input{width:22px;height:22px}
+#prv{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;overflow-x:clip;padding-top:env(safe-area-inset-top,0px)}#prv[hidden],#prvbtn[hidden]{display:none}#prv .top{top:0}#prv main{padding-bottom:40px}.prvt{display:block;width:100%;border:0;text-align:start}#prv .prvt small,#prv .prvt h2,#prv .prvt p{padding-left:0}.prvr{display:flex;align-items:center;gap:10px;min-height:48px;margin:6px 0}.prvr input{width:22px;height:22px}
 @media (prefers-reduced-motion:reduce){.bub{animation:none}.dot{transition:none}}
 </style>
 
@@ -1019,41 +1019,41 @@ view.addEventListener('change',e=>{const r=e.target.dataset&&e.target.dataset.ra
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st)close()});
 /* private page: content is encrypted in private.json and opens only with the code */
 (()=>{
-const PB=document.getElementById('prvbtn'),PX=document.getElementById('prv');let P=null,PD=[],open=0,PS={done:{},bk:{},ck:{},nt:{}};
-const PK='trip-prv',RK='trip-prv-code';
-try{PS={...PS,...JSON.parse(localStorage.getItem(PK)||'{}')}}catch(e){}
+const PB=document.getElementById('prvbtn'),PX=document.getElementById('prv');let TR=null,P=null,PD=[],open=0,PK='',PS={};
+const RK='trip-prv-code',sk=i=>i?'trip-prv-'+(TR[i].id||i):'trip-prv',rd=k=>{const z={done:{},bk:{},ck:{},nt:{}};try{return {...z,...JSON.parse(localStorage.getItem(k)||'{}')}}catch(e){return z}};
 const sv=()=>{try{localStorage.setItem(PK,JSON.stringify(PS))}catch(e){}};
 const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function unlock(code){const r=await fetch('private.json');if(!r.ok)throw new Error('net');const j=await r.json();
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(j.s),iterations:j.it},await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
- P=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(j.iv)},k,un(j.c))));
- PD=[];P.units.forEach(u=>u.days.forEach(d=>{d.u=u;d.n=PD.length+1;PD.push(d)}))}
+ const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(j.iv)},k,un(j.c))));TR=o.trips||[o]}
+function pick(i){P=TR[i];PK=sk(i);PS=rd(PK);PD=[];P.units.forEach(u=>u.days.forEach(d=>{d.u=u;d.n=PD.length+1;PD.push(d)}));path(true)}
+function home(){P=null;PD=[];open=0;PX.innerHTML=bar('הטיולים הבאים')+`<main><div class="sec"><h2>לאן בפעם הבאה?</h2></div>${TR.map((t,i)=>{const n=t.units.reduce((a,u)=>a+u.days.length,0),k=Object.keys(rd(sk(i)).done).length;return `<button class="unit prvt" style="${vs(t.units[i?3:0])}" data-pg="${i}"><small>${esc(t.sub)}</small><h2>${esc(t.title)}</h2><p>${k} מתוך ${n} ימים סומנו</p></button>`}).join('')}<button class="reset" data-px="lock">נעילה ושכחת הקוד בטלפון הזה</button></main>`;PX.scrollTop=0}
 const vs=u=>`--u:${u.col[0]};--ud:${u.col[1]}`;
-const bar=t=>`<header class="top"><button class="x" data-px="close" aria-label="חזרה לארגנצ׳יליביה">${XI}</button><h1>${esc(t)}</h1>${P?`<div class="chip">${Object.keys(PS.done).length}/${PD.length}</div>`:''}</header>`;
+const bar=t=>`<header class="top"><button class="x" data-px="${P?'home':'close'}" aria-label="${P?'חזרה לרשימת הטיולים':'חזרה לארגנצ׳יליביה'}">${XI}</button><h1>${esc(t)}</h1>${P?`<div class="chip">${Object.keys(PS.done).length}/${PD.length}</div>`:''}</header>`;
 function gate(msg){PX.innerHTML=bar('עמוד פרטי')+`<main><div class="sec"><h2>צריך קוד</h2><p class="sub">העמוד הזה נפתח רק עם הקוד שלו.</p><form id="prvf"><input class="mnote" id="prvc" type="password" placeholder="קוד" aria-label="קוד" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr"><label class="prvr"><input type="checkbox" id="prvm"> לזכור את הקוד בטלפון הזה</label><button class="go">פתיחה</button></form><p class="hint" role="status" id="prvs">${esc(msg||'')}</p></div></main>`;
  document.getElementById('prvf').onsubmit=async e=>{e.preventDefault();const c=document.getElementById('prvc').value.trim().toLowerCase(),m=document.getElementById('prvm').checked,o=document.getElementById('prvs');if(!c)return;o.textContent='פותח...';
-  try{await unlock(c);if(m)try{localStorage.setItem(RK,c)}catch(x){}if(!PX.hidden)path(true)}catch(x){o.textContent=x.message==='net'||x instanceof TypeError?'אין חיבור. צריך אינטרנט בפתיחה הראשונה.':'הקוד לא נכון.'}}}
+  try{await unlock(c);if(m)try{localStorage.setItem(RK,c)}catch(x){}if(!PX.hidden)home()}catch(x){o.textContent=x.message==='net'||x instanceof TypeError?'אין חיבור. צריך אינטרנט בפתיחה הראשונה.':'הקוד לא נכון.'}}}
 const sc2=(s,o)=>{if(!s||!SC[s[0]])return '';return `<div class="sc ${o>0?'l':'r'} sc-${s[0]}${['plane','bird','condor'].includes(s[0])?' up':''}"><svg viewBox="0 0 80 60" aria-hidden="true">${SC[s[0]](s[1],s[2])}</svg></div>`};
 const ck=(k,on,t,s)=>`<button class="chk ${on?'on':''}" data-pc="${k}" aria-pressed="${!!on}"><span class="bx">${on?CHECK:''}</span><span>${esc(t)}${s?`<small>${esc(s)}</small>`:''}</span></button>`;
 function path(top){open=0;const y=top?0:PX.scrollTop,cu=(PD.find(d=>!PS.done[d.n])||{}).n;let k=0;
  PX.innerHTML=bar(P.title)+`<main><div class="today"><small>${esc(P.sub)}</small><p style="margin:4px 0 0">${esc(P.intro)}</p></div><details class="orig"><summary>לבדוק לפני שמזמינים · ${P.checks.filter((_,i)=>PS.ck[i]).length}/${P.checks.length}</summary><div class="pick" style="border:0;padding:0">${P.checks.map((c,i)=>ck('c'+i,PS.ck[i],c[0],c[1])).join('')}</div></details>`
- +P.units.map((u,ui)=>{const m=u.head.split(' · ');return `<section style="${vs(u)}"><div class="unit"><small>${esc(m[0])}</small><h2>${esc(u.title)}</h2><p>${esc(m.slice(1).join(' · '))}</p><button class="info" data-pt="${ui}" aria-label="מידע על השלב"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="#fff" stroke-width="2"/><path d="M9 11h7M9 15h7" stroke="#fff" stroke-width="2"/></svg></button><div class="tip" id="ptip-${ui}" hidden>${esc(u.tip)}</div></div><div class="path">${u.days.map(d=>{const o=OFF[k++%8],q=PS.done[d.n]?'done':d.n===cu?'cur':'todo';return `<div class="node ${q}" style="transform:translateX(${o}px)">${sc2(d.s,o)}${q==='cur'?'<div class="bub">התחל</div>':''}<button class="dot" data-pd="${d.n}" aria-label="יום ${d.n}, ${esc(d.title)}">${q==='done'?CHECK:q==='cur'?STAR:d.n}</button><div class="lbl"><b>יום ${d.n}</b>${esc(d.title)}</div></div>`}).join('')}</div></section>`}).join('')+`<button class="reset" data-px="lock">נעילה ושכחת הקוד בטלפון הזה</button></main>`;PX.scrollTop=y}
+ +P.units.map((u,ui)=>{const m=u.head.split(' · ');return `<section style="${vs(u)}"><div class="unit"><small>${esc(m[0])}</small><h2>${esc(u.title)}</h2><p>${esc(m.slice(1).join(' · '))}</p><button class="info" data-pt="${ui}" aria-label="מידע על השלב"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="#fff" stroke-width="2"/><path d="M9 11h7M9 15h7" stroke="#fff" stroke-width="2"/></svg></button><div class="tip" id="ptip-${ui}" hidden>${esc(u.tip)}</div></div><div class="path">${u.days.map(d=>{const o=OFF[k++%8],q=PS.done[d.n]?'done':d.n===cu?'cur':'todo';return `<div class="node ${q}" style="transform:translateX(${o}px)">${sc2(d.s,o)}${q==='cur'?'<div class="bub">התחל</div>':''}<button class="dot" data-pd="${d.n}" aria-label="יום ${d.n}, ${esc(d.title)}">${q==='done'?CHECK:q==='cur'?STAR:d.n}</button><div class="lbl"><b>יום ${d.n}</b>${esc(d.title)}</div></div>`}).join('')}</div></section>`}).join('')+`</main>`;PX.scrollTop=y}
 function day(n,keepY){open=n;const d=PD[n-1],u=d.u,old=document.getElementById('prvd'),y=keepY&&old?old.querySelector('.lb').scrollTop:0;if(old)old.remove();
  const el=document.createElement('div');el.id='prvd';el.className='ls';el.setAttribute('style',vs(u));
  el.innerHTML=`<div class="lh"><button class="x" data-px="day" aria-label="סגירה">${XI}</button><div class="bar"><i style="width:${n/PD.length*100}%;background:var(--u)"></i></div></div><div class="lb"><div class="kick">יום ${n} · ${esc(u.title)}</div><h3>${esc(d.title)}</h3>${d.stats?`<div class="stats">${d.stats.map(s=>`<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div>`:''}<div class="tech"><div><span>לינה הלילה</span><b>${esc(d.sleep)}</b></div><div><span>מדינה ומטבע</span><b>${esc(u.cty)} · ${esc(u.cur)}</b></div></div>${d.book.length?`<h4>מה צריך להיות מוזמן</h4>${d.book.map((b,i)=>ck('b'+n+'-'+i,PS.bk[n+'-'+i],b)).join('')}`:''}${d.take.length?`<h4>לא לשכוח</h4><div class="chips">${d.take.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div>`:''}<h4>התוכנית הכללית</h4>${d.rows.map(r=>`<div class="step"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}</div></div>`).join('')}${d.tips.length?`<h4>דגשים חשובים</h4>${d.tips.map(t=>`<div class="tipc">${esc(t)}</div>`).join('')}`:''}<h4>תמונות ומפה</h4><div class="btns"><a class="go2" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(d.img)}">תמונות ב-Google</a><a class="go2" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.q)}">פתיחה במפות</a></div><h4>הערות שלי</h4><textarea class="mnote" id="prvn" rows="3" placeholder="נשמר בטלפון הזה" aria-label="הערות שלי">${esc(PS.nt[n]||'')}</textarea></div><div class="lf"><div class="in"><button class="go" data-px="done">${PS.done[n]?'ביטול הסימון':'סיום היום'}</button></div></div>`;
  PX.appendChild(el);el.querySelector('.lb').scrollTop=y;el.querySelector('#prvn').oninput=e=>{const v=e.target.value;if(v)PS.nt[n]=v;else delete PS.nt[n];sv()}}
-const shut=()=>{PX.hidden=true;PX.innerHTML='';open=0;document.body.style.overflow='';PB.focus()};
-PB.onclick=async()=>{PX.hidden=false;document.body.style.overflow='hidden';if(P)return path(true);let c=null;try{c=localStorage.getItem(RK)}catch(e){}gate(c?'פותח...':'');if(c){try{await unlock(c);if(!PX.hidden)path(true)}catch(e){if(!PX.hidden)gate('לא הצלחתי לפתוח עם הקוד השמור.')}}};
+const shut=()=>{P=null;PX.hidden=true;PX.innerHTML='';open=0;document.body.style.overflow='';PB.focus()};
+PB.onclick=async()=>{PX.hidden=false;document.body.style.overflow='hidden';if(TR)return home();let c=null;try{c=localStorage.getItem(RK)}catch(e){}gate(c?'פותח...':'');if(c){try{await unlock(c);if(!PX.hidden)home()}catch(e){if(!PX.hidden)gate('לא הצלחתי לפתוח עם הקוד השמור.')}}};
 const tg=(o,k)=>{if(o[k])delete o[k];else o[k]=true;sv()};
 PX.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset;
- if(a.px==='close')return shut();
+ if(a.px==='close')return shut();if(a.px==='home')return home();if(a.pg)return pick(+a.pg);
  if(a.px==='day'){return path()}
  if(a.px==='done'){tg(PS.done,open);return path()}
- if(a.px==='lock'){P=null;PD=[];try{localStorage.removeItem(RK)}catch(x){}return gate('ננעל.')}
+ if(a.px==='lock'){TR=P=null;PD=[];try{localStorage.removeItem(RK)}catch(x){}return gate('ננעל.')}
  if(a.pd)return day(+a.pd);
  if(a.pt){const t=document.getElementById('ptip-'+a.pt);t.hidden=!t.hidden;return}
  if(a.pc){const k=a.pc.slice(1);if(a.pc[0]==='b'){tg(PS.bk,k);day(open,true)}else{tg(PS.ck,k);path();PX.querySelector('details').open=true}}});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||PX.hidden)return;if(open)path();else shut()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||PX.hidden)return;if(open)path();else if(P)home();else shut()});
 })();
 names();
 render();
