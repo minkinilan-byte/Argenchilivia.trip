@@ -1,7 +1,8 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#58cc02"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="logo-180.png"><link rel="icon" href="logo-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Argenchilivia">
-<style>html,body{margin:0}body{padding-top:env(safe-area-inset-top,0px)}</style>
+<style>html,body{margin:0}body{padding-top:env(safe-area-inset-top,0px)}#docov{position:fixed;inset:0;z-index:9999;background:var(--bg,#fff);display:flex;flex-direction:column}#docov .dvh{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;border-bottom:2px solid var(--line,#e5e5e5)}#docov .dvh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#docov .dvx{font-size:22px;width:44px;height:44px;border:0;background:none;color:var(--ink,#333)}#docov .dvs{border:2px solid var(--line,#e5e5e5);border-radius:12px;background:none;padding:6px 10px;color:var(--ink,#333);font:inherit}#docov .dvb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 0 calc(env(safe-area-inset-bottom) + 8px);display:flex;flex-direction:column;align-items:center;gap:8px;background:#888}#docov canvas,#docov img{box-shadow:0 1px 4px rgba(0,0,0,.3);background:#fff}
+</style>
 <script src="config.js"></script></head><body><style>
 #fbl{position:fixed;inset:0;z-index:100;background:var(--bg,#fff);display:flex;align-items:center;justify-content:center;padding:24px;font-family:Rubik,Arial,sans-serif}
 #fbl[hidden]{display:none}
@@ -25,7 +26,7 @@ let cfg=window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey?window.FIREBASE_CO
 try{if(!cfg)cfg=JSON.parse(localStorage.getItem('trip-fb-config')||'null')}catch(e){}
 let ready,resolve;ready=new Promise(r=>resolve=r);
 window.claude={use:async n=>{const x=await ready;return x?x[n]||null:null}};
-const URLS={},LOADING={};
+const URLS={},LOADING={};window.__URLS=URLS;
 const PH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="#e5e5e5"/></svg>');
 window.__BU=id=>{if(URLS[id])return URLS[id];if(!LOADING[id]&&window.__loadBlob)LOADING[id]=window.__loadBlob(id).then(u=>{if(u){URLS[id]=u;window.refresh&&window.refresh()}});return PH};
 function parseCfg(t){t=t.trim();const m=t.match(/\{[\s\S]*\}/);if(!m)return null;let s=m[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g,'$1"$2":').replace(/'/g,'"').replace(/,\s*}/g,'}');try{const o=JSON.parse(s);return o.apiKey&&o.projectId?o:null}catch(e){return null}}
@@ -40,7 +41,8 @@ async function start(){
  const R='trips/main/';
  const col=n=>fs.collection(R+n),doc=p=>fs.doc(R+p);
  const db={collection:col,doc};
- window.__loadBlob=async id=>{try{const m=await doc('blobs/'+id).get();if(!m.exists)return null;const {n,type}=m.data();let s='';for(let i=0;i<n;i++){const p=await doc('blobs/'+id+'_'+i).get();s+=p.data().d}const bin=atob(s);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([u],{type}))}catch(e){return null}};
+ const cget=async r=>{try{const x=await r.get({source:'cache'});if(x.exists)return x}catch(e){}return r.get()};
+ window.__loadBlob=async id=>{try{const m=await cget(doc('blobs/'+id));if(!m.exists)return null;const {n,type}=m.data();let s='';for(let i=0;i<n;i++){const p=await cget(doc('blobs/'+id+'_'+i));s+=p.data().d}const bin=atob(s);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([u],{type}))}catch(e){return null}};
  const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(b)});
  const assets={upload:async(blob,o)=>{const type=(o&&o.type)||blob.type||'application/octet-stream';if(blob.size>8e6)throw new Error('too big');const s=await b64(blob);const id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);const C=700000,n=Math.ceil(s.length/C);const batch=fs.batch();for(let i=0;i<n;i++)batch.set(doc('blobs/'+id+'_'+i),{d:s.slice(i*C,(i+1)*C)});batch.set(doc('blobs/'+id),{n,type,at:new Date().toISOString()});batch.commit().catch(()=>{});URLS[id]=URL.createObjectURL(blob);return {id,url:URLS[id]}}};
  let me=null;
@@ -749,6 +751,29 @@ view.addEventListener('click',e=>{
 /* calendar notes, decorations, prep lists */
 const bu=id=>window.__BU?window.__BU(id):'/_blob/'+id;
 window.refresh=()=>refresh();
+function loadJS(u){return new Promise((r,j)=>{const x=document.createElement('script');x.src=u;x.onload=r;x.onerror=j;document.head.appendChild(x)})}
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let pdfP=null;function pdfLib(){if(window.pdfjsLib&&window.pdfjsWorker)return Promise.resolve(window.pdfjsLib);if(!pdfP)pdfP=loadJS(PDFJS+'pdf.min.js').then(()=>loadJS(PDFJS+'pdf.worker.min.js')).then(()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';return window.pdfjsLib}).catch(e=>{pdfP=null;throw e});return pdfP}
+function URLS_ok(id){return !!(window.__URLS||{})[id]}
+async function blobUrl(id){if(URLS_ok(id))return window.__URLS[id];if(!window.__loadBlob)return null;const u=await window.__loadBlob(id);if(u&&window.__URLS)window.__URLS[id]=u;return u}
+async function openDocView(id,isPdf,name){let ov=document.getElementById('docov');if(ov)ov.remove();ov=document.createElement('div');ov.id='docov';
+ ov.innerHTML=`<div class="dvh"><button class="dvx" aria-label="סגירה">✕</button><b>${esc(name||'מסמך')}</b><button class="dvs" hidden>שיתוף או שמירה</button></div><div class="dvb"><p class="hint" style="text-align:center;margin-top:40px">טוען...</p></div>`;
+ document.body.appendChild(ov);document.body.style.overflow='hidden';
+ const close=()=>{ov.remove();document.body.style.overflow=''};ov.querySelector('.dvx').onclick=close;
+ const box=ov.querySelector('.dvb');
+ try{const u=await blobUrl(id);if(!u){box.innerHTML='<p class="hint" style="text-align:center;margin-top:40px">הקובץ לא נשמר בטלפון. צריך לפתוח אותו פעם אחת עם אינטרנט.</p>';return}
+  const blob=await (await fetch(u)).blob();
+  const sb=ov.querySelector('.dvs');try{const f=new File([blob],(name||'document').replace(/[\\/:*?"<>|]/g,'')+(isPdf?'.pdf':'.jpg'),{type:blob.type||(isPdf?'application/pdf':'image/jpeg')});if(navigator.canShare&&navigator.canShare({files:[f]})){sb.hidden=false;sb.onclick=()=>navigator.share({files:[f]}).catch(()=>{})}}catch(e){}
+  if(!isPdf){box.innerHTML=`<img src="${u}" alt="" style="width:100%;height:auto;display:block">`;return}
+  let lib;try{lib=await pdfLib()}catch(e){box.innerHTML=`<iframe src="${u}" style="width:100%;height:100%;border:0"></iframe>`;return}
+  const pdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer()),cMapUrl:PDFJS+'cmaps/',cMapPacked:true,standardFontDataUrl:PDFJS+'standard_fonts/'}).promise;box.innerHTML='';
+  const W=Math.min(box.clientWidth||window.innerWidth,900),dpr=Math.min(window.devicePixelRatio||1,3);
+  for(let p=1;p<=pdf.numPages;p++){const pg=await pdf.getPage(p);const v0=pg.getViewport({scale:1});const sc=W/v0.width;const v=pg.getViewport({scale:sc*dpr});const c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.style.width=W+'px';c.style.height=(v.height/dpr)+'px';box.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}
+ }catch(e){box.innerHTML='<p class="hint" style="text-align:center;margin-top:40px">לא הצלחתי לפתוח את הקובץ.</p>'}}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-bid]');if(!a)return;e.preventDefault();e.stopPropagation();openDocView(a.dataset.bid,!!a.dataset.pdf,a.dataset.nm||'')},true);
+let prefDone=false;async function prefetchDocs(){if(prefDone||!navigator.onLine||!window.__loadBlob)return;prefDone=true;try{await pdfLib()}catch(e){}const ids=[...new Set(IT.filter(i=>i.kind==='doc'&&i.img).map(i=>i.img))];for(const id of ids){if(URLS_ok(id))continue;try{await blobUrl(id)}catch(e){}await new Promise(r=>setTimeout(r,150))}}
+setTimeout(function pf(){if(IT.length&&window.__loadBlob)prefetchDocs();else setTimeout(pf,3000)},6000);
+
 const DATE0=new Date(2027,0,12);
 const nOf=s=>{const [dd,mm]=s.split('.').map(Number);return Math.round((new Date(2027,mm-1,dd)-DATE0)/864e5)+1};
 const EVT=[['23.1','hol','ט״ו בשבט בישראל'],['25.1','exam','אנליזה הרמונית','א','14:00'],['28.1','exam','חדו״א 1ב לחשמל','א','09:00'],['7.2','exam','אלגברה ליניארית לחשמל','א','09:00'],['8.2','hol','קרנבל: חג רשמי בארגנטינה ובבוליביה. בצ׳ילה יום רגיל'],['9.2','hol','קרנבל: חג רשמי בארגנטינה ובבוליביה. בצ׳ילה יום רגיל'],['9.2','exam','פונקציות מרוכבות','א','09:00'],['21.2','exam','חדו״א 1ב לחשמל','ב','09:00'],['22.2','exam','מבוא למתמטיקה בדידה','א','09:00'],['23.2','exam','אנליזה הרמונית','ב','09:00'],['4.3','exam','אלגברה ליניארית לחשמל','ב','09:00']].map(e=>({n:nOf(e[0]),k:e[1],t:e[2],m:e[3],h:e[4]}));
@@ -886,7 +911,7 @@ function sosView(){const f=(k,l,ph,t='text')=>`<label class="hint" for="em-${k}"
  <div class="dg" style="color:var(--ink)">הביטוח שלנו</div><div class="jbox">${f('co','חברת הביטוח','שם החברה')}${f('no','מספר פוליסה','')}${f('ph','טלפון חירום של הביטוח','+972...','tel')}${f('nt','עוד פרטים חשובים','סוג דם, רגישויות, איש קשר בארץ')}<button class="go" id="emsave">שמירה</button><p class="hint" id="emst"></p>${EM.ph?`<a class="go2 full" href="tel:${esc(EM.ph)}">חיוג לביטוח</a>`:''}</div>
  <p class="hint">בלה פאס ובאויוני הגובה מעל 3,600 מטר. כאב ראש חזק, בלבול או קוצר נשימה במנוחה הם סיבה לרדת ולפנות לרופא.</p>`}
 const DCAT=[['flight','כרטיסי טיסה'],['pass','דרכונים ותעודות'],['ins','ביטוח'],['car','רכב ונהיגה'],['book','הזמנות ואישורים'],['other','אחר']];
-function docRow(i){const d=i.pid?byN[i.pid]:null;return `<div class="exp"><a class="doc" href="${esc(bu(i.img))}" target="_blank" rel="noopener">${i.pdf?'<span class="pdf">PDF</span>':`<img src="${esc(bu(i.img))}" alt="">`}<span><b>${esc(i.name||'מסמך')}</b></span></a><button data-idel="${esc(i.id)}">מחיקה</button></div>`}
+function docRow(i){const d=i.pid?byN[i.pid]:null;return `<div class="exp"><a class="doc" href="${esc(bu(i.img))}" data-bid="${esc(i.img)}" data-pdf="${i.pdf?1:''}" data-nm="${esc(i.name||'')}" target="_blank" rel="noopener">${i.pdf?'<span class="pdf">PDF</span>':`<img src="${esc(bu(i.img))}" alt="">`}<span><b>${esc(i.name||'מסמך')}</b></span></a><button data-idel="${esc(i.id)}">מחיקה</button></div>`}
 const T0=new Date(2027,0,12);
 const dOf=n=>new Date(T0.getFullYear(),T0.getMonth(),T0.getDate()+n-1);
 const iso=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
@@ -905,7 +930,7 @@ function lodgeHtml(n){const x=dget(n),h=x.hotel||{},sl=sleepOf(n);if(n>=56)retur
  const has=h.name||h.addr||h.url||h.cancel;const today=iso(new Date());const late=h.cancel&&h.cancel<today;
  return `<h4>לינה הלילה</h4><div class="lodge"><div><b>${esc(h.name||sl||'עוד לא ידוע')}</b>${h.name&&sl?`<small>${esc(sl)}</small>`:''}${h.addr?`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.addr)}">${esc(h.addr)}</a>`:''}${h.url?`<a class="go2 hlink" target="_blank" rel="noopener" href="${esc(/^https?:/i.test(h.url)?h.url:'https://'+h.url)}">${/booking\./i.test(h.url)?'פתיחה בבוקינג':/airbnb\./i.test(h.url)?'פתיחה באיירבנב':'פתיחת ההזמנה'}</a>`:''}${h.cancel?`<small class="${late?'':'cfree'}">${late?'הביטול החינמי נגמר ב-':'ביטול חינם עד '}${esc(dm(h.cancel))}</small>`:''}</div><button class="go2" id="hedit">${has?'עריכה':'הוספת מלון'}</button></div>${hdocs(n)}`}
 function hkey(n){const h=(DAYS[n]||{}).hotel||{};return h.name||sleepOf(n)}
-function hdocs(n){const k=hkey(n),its=IT.filter(i=>i.kind==='doc'&&i.hotel&&i.hotel===k);return `${its.length?`<div class="hdocs">${its.map(i=>`<div class="hdoc"><a href="${esc(bu(i.img))}" target="_blank" rel="noopener">${i.pdf?'<span class="pdf">PDF</span>':`<img src="${esc(bu(i.img))}" alt="פרטי המלון">`}</a><button class="lnk" data-idel="${esc(i.id)}">מחיקה</button></div>`).join('')}</div>`:''}${AS?`<label class="go2 full" style="margin-top:8px">צירוף צילום מסך או אישור של המלון<input type="file" accept="image/*,application/pdf" data-up="hdoc" multiple hidden></label><p class="hint" id="upst3"></p>`:''}`}
+function hdocs(n){const k=hkey(n),its=IT.filter(i=>i.kind==='doc'&&i.hotel&&i.hotel===k);return `${its.length?`<div class="hdocs">${its.map(i=>`<div class="hdoc"><a href="${esc(bu(i.img))}" data-bid="${esc(i.img)}" data-pdf="${i.pdf?1:''}" data-nm="${esc(i.name||'')}" target="_blank" rel="noopener">${i.pdf?'<span class="pdf">PDF</span>':`<img src="${esc(bu(i.img))}" alt="פרטי המלון">`}</a><button class="lnk" data-idel="${esc(i.id)}">מחיקה</button></div>`).join('')}</div>`:''}${AS?`<label class="go2 full" style="margin-top:8px">צירוף צילום מסך או אישור של המלון<input type="file" accept="image/*,application/pdf" data-up="hdoc" multiple hidden></label><p class="hint" id="upst3"></p>`:''}`}
 const linky=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\n/g,'<br>');
 function noteRow(i,withDay){const d=withDay&&i.pid?byN[i.pid]:null;return `<div class="exp"><div class="note">${linky(i.text||'')}${d?`<small>יום ${d.n} · ${esc(d.date)} · ${esc(d.title)}</small>`:''}</div><button data-idel="${esc(i.id)}">מחיקה</button></div>`}
 function docsView(){const docs=IT.filter(i=>i.kind==='doc');const cat=i=>i.cat||(i.pid?'book':'other');
@@ -955,7 +980,7 @@ function drawRaw(){if(window.__GUEST)return guestRaw();
   +(own?`<h4>התוכנית שלנו</h4>${d.rows.length?d.rows.map(r=>`<div class="step"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}</div></div>`).join(''):'<p class="hint">בלי שלבים. זורמים.</p>'}<details class="orig"><summary>התוכנית המקורית: ${esc(d.orig.title)}</summary>${d.orig.rows.map(r=>`<div class="step"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}</div></div>`).join('')}${d.tips.map(t=>`<div class="tipc">${esc(t)}</div>`).join('')}</details>`
   :`<h4>התוכנית הכללית</h4>${d.rows.map(r=>`<div class="step"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}</div></div>`).join('')}`+(d.tips.length?`<h4>דגשים חשובים</h4>${d.tips.map(t=>`<div class="tipc">${esc(t)}</div>`).join('')}`:''))
   +`<h4>מפה</h4>${mid?`<img class="mapimg" src="${esc(bu(mid))}" alt="מפת היום: ${esc(d.title)}">`:''}<div class="btns"><a class="go2" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.q+(d.country?', '+d.country:''))}">פתיחה במפות Google</a><a class="go2" target="_blank" rel="noopener" href="${windy(d)}">תחזית ורוח ב-Windy</a>${AS?`<label class="go2">${mid?'החלפת מפה':'הוספת מפה'}<input type="file" accept="image/*" data-up="map" hidden></label>`:''}</div><p class="hint" id="upst"></p>`
-  +`<h4>מסמכים</h4>${IT.filter(i=>i.kind==='doc'&&i.pid===d.pid).map(i=>`<div class="exp"><a class="doc" href="${esc(bu(i.img))}" target="_blank" rel="noopener">${i.pdf?'<span class="pdf">PDF</span>':`<img src="${esc(bu(i.img))}" alt="">`}<b>${esc(i.name||'מסמך')}</b></a><button data-idel="${esc(i.id)}">מחיקה</button></div>`).join('')}${AS?`<div class="mrow" style="grid-template-columns:1fr auto"><input id="docnm" placeholder="שם המסמך, למשל: כרטיס לקטמרן"><label class="go2">צירוף<input type="file" accept="image/*,application/pdf" data-up="doc" multiple hidden></label></div><p class="hint" id="upst2"></p>`:'<p class="hint">צירוף מסמכים זמין למי שיש לו הרשאת עריכה לאפליקציה.</p>'}`
+  +`<h4>מסמכים</h4>${IT.filter(i=>i.kind==='doc'&&i.pid===d.pid).map(i=>`<div class="exp"><a class="doc" href="${esc(bu(i.img))}" data-bid="${esc(i.img)}" data-pdf="${i.pdf?1:''}" data-nm="${esc(i.name||'')}" target="_blank" rel="noopener">${i.pdf?'<span class="pdf">PDF</span>':`<img src="${esc(bu(i.img))}" alt="">`}<b>${esc(i.name||'מסמך')}</b></a><button data-idel="${esc(i.id)}">מחיקה</button></div>`).join('')}${AS?`<div class="mrow" style="grid-template-columns:1fr auto"><input id="docnm" placeholder="שם המסמך, למשל: כרטיס לקטמרן"><label class="go2">צירוף<input type="file" accept="image/*,application/pdf" data-up="doc" multiple hidden></label></div><p class="hint" id="upst2"></p>`:'<p class="hint">צירוף מסמכים זמין למי שיש לו הרשאת עריכה לאפליקציה.</p>'}`
   +`<h4>פתקים וקישורים</h4>${IT.filter(i=>i.kind==='note'&&i.pid===d.pid).map(noteRow).join('')}<div class="mrow" style="grid-template-columns:1fr auto;align-items:start"><textarea id="notein" class="mnote" style="margin-top:0" rows="2" placeholder="טקסט או קישור, למשל מספר הזמנה או כתובת של אתר"></textarea><button class="go2" id="notesave">הוספה</button></div>`
   ;
   foot=x.am||S.done[n]?`<button class="go" data-mode="pm">לסיכום הערב</button>`:`<button class="go" id="amok">יוצאים לדרך</button>`;
